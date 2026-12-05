@@ -423,6 +423,13 @@
     shareStat.querySelector("strong").classList.toggle("stat-unavailable", weeklyShare === null);
     stats.append(shareStat);
     panel.append(stats);
+    const eventStats = el("section", "", "news-event-stats");
+    const eventBreakdown = el("div", "", "type-breakdown");
+    breakdown(getRecord(id), eventBreakdown);
+    if (eventBreakdown.childElementCount) {
+      eventStats.append(el("h4", "Fatalities by event type"), eventBreakdown);
+      panel.append(eventStats);
+    }
     const title = el("div", "", "news-heading");
     title.append(el("h4", "News brief"), el("span", "AI-generated", "news-badge"));
     panel.append(title);

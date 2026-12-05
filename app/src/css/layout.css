@@ -729,3 +729,9 @@
   /* A multi-row legend must not cover the southern half of the map. */
   .conflicted-app .legend { position: relative; }
 }
+
+/* Reuse the hover breakdown beneath the country overview's summary stats. */
+.conflicted-app .news-event-stats { padding: 8px 0 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+.conflicted-app .news-event-stats h4 { margin: 0 0 10px; font: 400 var(--font-section)/1.3 var(--serif); }
+.conflicted-app .news-event-stats .type-breakdown { margin: 0; border: 0; padding: 0; }
+.conflicted-app .news-event-stats .type-breakdown > span { gap: 16px; padding: 4px 0; }
