@@ -48,11 +48,6 @@
     const query = `"${country}" (conflict OR violence OR clashes) after:${after.toISOString().slice(0, 10)} before:${before.toISOString().slice(0, 10)}`;
     return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
   }
-  function countryTrend(data, index, id) {
-    return data.weeks.slice(Math.max(0, index - 7), index + 1).map((week, offset) => ({
-      week, value: data.records[Math.max(0, index - 7) + offset]?.[id]?.[0] ?? null,
-    }));
-  }
   function element(tag, text, className) {
     const node = document.createElement(tag);
     node.textContent = text;
@@ -154,7 +149,6 @@
     createTimeline,
     allowMapGesture,
     historicalNewsUrl,
-    countryTrend,
     FATALITY_BINS: Object.freeze([
       "0",
       "1–9",

@@ -769,14 +769,7 @@
   .conflicted-app .timeline-endpoints { margin: 4px 0 0; }
 }
 
-.conflicted-app .historical-trend { padding-bottom: 14px; border-bottom: 1px solid var(--border); }
-.conflicted-app .historical-trend svg { display: block; width: 100%; height: auto; margin-top: 10px; }
-.conflicted-app .historical-trend line { stroke: var(--border); }
-.conflicted-app .historical-trend text { fill: var(--muted); font: 10px var(--sans); }
-.conflicted-app .historical-trend .trend-line { fill: none; stroke: var(--gold); stroke-width: 2; }
-.conflicted-app .historical-trend circle { fill: var(--gold); }
-.conflicted-app .trend-dates { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font: 10px/1.5 var(--sans); }
 .conflicted-app .historical-search { display: inline-block; color: var(--link); font: 12px/1.6 var(--sans); margin-bottom: 8px; }
 
-.conflicted-app .historical-trend .news-list-title,
-.conflicted-app .historical-trend + .news-list-title { border-top: 0; padding-top: 0; margin-top: 12px; }
+
+.conflicted-app .historical-title { border-top: 0; padding-top: 0; margin-top: 12px; }
