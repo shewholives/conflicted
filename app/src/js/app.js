@@ -399,9 +399,9 @@
   }
   function openNews(id, trigger) {
     const news = window.CONFLICTED_NEWS?.byWeek?.[D.weeks[index]] || window.CONFLICTED_NEWS;
-    if (index < D.weeks.length - 4 || news?.week !== D.weeks[index]) return;
-    const name = D.countries[id], entry = news.countries[name];
-    if (!entry) return;
+    const name = D.countries[id];
+    const entry = index >= D.weeks.length - 4 && news?.week === D.weeks[index]
+      ? news.countries[name] : null;
     newsTrigger = trigger;
     hideTip();
     const panel = $("news-panel");
@@ -411,7 +411,7 @@
     back.onclick = () => closeNews(true);
     const heading = el("h3", name, "news-country");
     heading.tabIndex = -1;
-    panel.append(back, heading, el("p", weekLabel(news.week), "news-meta"));
+    panel.append(back, heading, el("p", weekLabel(D.weeks[index]), "news-meta"));
     const stats = el("div", "", "news-stats");
     [ ["Reported fatalities", D.records[index][id][0]] ].forEach(([label, value]) => {
       const stat = el("div", "");
@@ -435,33 +435,67 @@
       eventStats.append(el("h4", "Fatalities by event type"), eventBreakdown);
       panel.append(eventStats);
     }
-    const title = el("div", "", "news-heading");
-    title.append(el("h4", "News brief"), el("span", "AI-generated", "news-badge"));
-    panel.append(title);
-    const safeLink = (url, text) => {
-      const link = el("a", text);
-      if (/^https:\/\//.test(url)) link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      return link;
-    };
-    const brief = el("p", entry.summary.map(sentence => sentence.text).join(" "), "news-summary");
-    panel.append(brief);
-    if (!entry.articles.length) panel.append(el("p", "No verified reporting available for this week.", "news-meta"));
-    else panel.append(el("h4", "Selected articles", "news-list-title"));
-    const list = el("ol", "", "news-articles");
-    list.tabIndex = 0;
-    list.setAttribute("aria-label", "Selected articles");
-    entry.articles.forEach((article, i) => {
-      const li = el("li", "");
-      const link = safeLink(article.url, article.title + " ↗");
-      link.setAttribute("aria-label", `${article.title} (opens in new tab)`);
-      const body = el("div", "");
-      body.append(link, el("p", `${article.publisher} · ${UI.fullDate(article.date)}`, "news-meta"));
-      li.append(el("span", String(i + 1).padStart(2, "0"), "news-number"), body);
-      list.append(li);
-    });
-    panel.append(list, el("p", `Updated ${UI.fullDate(news.updated)} · News provides context, not verification of ACLED totals.`, "news-meta news-note"));
+    if (entry) {
+      const title = el("div", "", "news-heading");
+      title.append(el("h4", "News brief"), el("span", "AI-generated", "news-badge"));
+      panel.append(title);
+      const safeLink = (url, text) => {
+        const link = el("a", text);
+        if (/^https:\/\//.test(url)) link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        return link;
+      };
+      const brief = el("p", entry.summary.map(sentence => sentence.text).join(" "), "news-summary");
+      panel.append(brief);
+      if (!entry.articles.length) panel.append(el("p", "No verified reporting available for this week.", "news-meta"));
+      else panel.append(el("h4", "Selected articles", "news-list-title"));
+      const list = el("ol", "", "news-articles");
+      list.tabIndex = 0;
+      list.setAttribute("aria-label", "Selected articles");
+      entry.articles.forEach((article, i) => {
+        const li = el("li", "");
+        const link = safeLink(article.url, article.title + " ↗");
+        link.setAttribute("aria-label", `${article.title} (opens in new tab)`);
+        const body = el("div", "");
+        body.append(link, el("p", `${article.publisher} · ${UI.fullDate(article.date)}`, "news-meta"));
+        li.append(el("span", String(i + 1).padStart(2, "0"), "news-number"), body);
+        list.append(li);
+      });
+      panel.append(list, el("p", `Updated ${UI.fullDate(news.updated)} · News provides context, not verification of ACLED totals.`, "news-meta news-note"));
+    } else {
+      const trend = UI.countryTrend(D, index, id);
+      const section = el("section", "", "historical-trend");
+      section.append(el("h4", "Recent fatality trend", "news-list-title"));
+      section.append(el("p", `${trend.length} reporting weeks ending with the selected week`, "news-meta"));
+      const chart = d3.select(section).append("svg").attr("viewBox", "0 0 300 120")
+        .attr("role", "img").attr("aria-label", trend.map(d => `${UI.fullDate(d.week)}: ${d.value === null ? "no records" : fmt(d.value) + " fatalities"}`).join("; "));
+      const x = d3.scaleLinear().domain([0, Math.max(1, trend.length - 1)]).range([38, 288]);
+      const y = d3.scaleLinear().domain([0, Math.max(1, d3.max(trend, d => d.value) || 0)]).nice().range([96, 12]);
+      y.ticks(3).forEach(value => {
+        chart.append("line").attr("x1", 38).attr("x2", 288).attr("y1", y(value)).attr("y2", y(value));
+        chart.append("text").attr("x", 32).attr("y", y(value) + 3).attr("text-anchor", "end").text(d3.format("~s")(value));
+      });
+      chart.append("path").datum(trend).attr("class", "trend-line")
+        .attr("d", d3.line().defined(d => d.value !== null).x((d, i) => x(i)).y(d => y(d.value)));
+      trend.forEach((d, i) => {
+        if (d.value === null) return;
+        chart.append("circle").attr("cx", x(i)).attr("cy", y(d.value)).attr("r", 3)
+          .append("title").text(`${UI.fullDate(d.week)}: ${fmt(d.value)} fatalities`);
+      });
+      const dates = el("div", "", "trend-dates");
+      dates.append(el("span", UI.fullDate(trend[0].week)), el("span", UI.fullDate(trend[trend.length - 1].week)));
+      section.append(dates);
+      if (trend.some(d => d.value === null)) section.append(el("p", "Gaps indicate no records / coverage unknown.", "news-meta"));
+      panel.append(section, el("h4", "Historical news", "news-list-title"));
+      panel.append(el("p", "News briefs and selected articles are available for the top five countries by fatalities in the latest four reporting weeks of 2026.", "news-summary"));
+      const search = el("a", "Search Google for news from this period ↗", "historical-search");
+      search.href = UI.historicalNewsUrl(name, D.weeks[index]);
+      search.target = "_blank";
+      search.rel = "noopener noreferrer";
+      search.setAttribute("aria-label", "Search Google for news from this period (opens in new tab)");
+      panel.append(search, el("p", "External search results are not verified by Conflicted. Dates may reflect page updates rather than events.", "news-meta"));
+    }
     $("overview-content").hidden = true;
     panel.hidden = false;
     $("brief-content").scrollTop = 0;
@@ -491,13 +525,9 @@
         el("span", D.countries[id], "rank-name"),
         fatalityValue,
       );
-      const weekNews = window.CONFLICTED_NEWS?.byWeek?.[D.weeks[index]] || window.CONFLICTED_NEWS;
-      const hasNews = index >= D.weeks.length - 4 && weekNews?.week === D.weeks[index] && weekNews.countries[D.countries[id]];
-      if (hasNews) {
-        button.append(el("span", "News →", "news-indicator"));
-        button.setAttribute("aria-label", `${D.countries[id]}: ${fmt(record[0])} fatalities. Read news brief.`);
-        button.onclick = () => openNews(+id, button);
-      }
+      button.append(el("span", "News →", "news-indicator"));
+      button.setAttribute("aria-label", `${D.countries[id]}: ${fmt(record[0])} fatalities. Open country overview and news.`);
+      button.onclick = () => openNews(+id, button);
       button.onpointermove = (event) => {
         if (event.target.closest(".news-indicator")) {
           hideTip();
