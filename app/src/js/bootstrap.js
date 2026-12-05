@@ -32,7 +32,6 @@
       window.ConflictedHelp.showFreshness(payload.freshness);
       $('overview').setAttribute('aria-busy', 'false');
       $('load-state').hidden = true;
-      $('open-data-table').disabled = false;
     } catch (error) {
       $('overview').hidden = true;
       $('load-title').textContent = 'Unable to load dashboard';

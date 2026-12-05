@@ -52,7 +52,7 @@ test('loading failure, invalid response and retry recover', async ({page}) => {
   await expect(page.locator('#overview')).toHaveAttribute('aria-busy', 'false');
   await expect(page.locator('.country-selector')).toHaveCount(1);
 });
-test('keyboard dialogs, complete text alternative and accessibility', async ({page}) => {
+test('keyboard help dialog and accessibility', async ({page}) => {
   await ready(page);
   await accessibility(page);
   await page.getByRole('button', {name: 'Methodology & help'}).focus();
@@ -61,11 +61,6 @@ test('keyboard dialogs, complete text alternative and accessibility', async ({pa
   await accessibility(page);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', {name: 'Methodology & help'})).toBeFocused();
-  await page.getByRole('button', {name: 'Country data table', exact: true}).click();
-  await expect(page.locator('#country-data-rows tr')).toHaveCount(await page.evaluate(() => ACLED_DATA.countries.length));
-  await expect(page.locator('#country-data-rows')).toContainText('No records / coverage unknown');
-  await accessibility(page);
-  await page.keyboard.press('Escape');
   await page.locator('#top-five button').first().click();
   await accessibility(page);
 });
@@ -86,4 +81,17 @@ test('loading status and timeout provide an accessible retry', async ({page}) =>
   await page.clock.fastForward(21000);
   await expect(page.getByRole('button', {name: 'Retry loading data'})).toBeVisible();
   await accessibility(page);
+});
+test('map footer sits close to southern land and footer uses local time', async ({browser}) => {
+  const context = await browser.newContext({timezoneId: 'Asia/Dubai', viewport: {width: 1440, height: 900}});
+  const page = await context.newPage();
+  await ready(page);
+  await expect(page.locator('#data-freshness')).toContainText('(local time)');
+  const gap = await page.evaluate(() => {
+    const bottom = Math.max(...[...document.querySelectorAll('.country-shape')].map(node => node.getBoundingClientRect().bottom));
+    return document.querySelector('#map-legend').getBoundingClientRect().top - bottom;
+  });
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThan(30);
+  await context.close();
 });

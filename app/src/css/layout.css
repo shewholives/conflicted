@@ -784,7 +784,6 @@
 .conflicted-app .load-state p { color: var(--muted); }
 .conflicted-app .footer-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .conflicted-app .footer-tools button { font: 11px/1.5 var(--sans); padding: 4px 8px; color: var(--link); }
-.conflicted-app #data-age { color: var(--gold); }
 .conflicted-app .info-dialog { width: min(680px, calc(100vw - 32px)); max-height: 85dvh; box-sizing: border-box; overflow: auto; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); color: var(--text); font: 13px/1.7 var(--sans); }
 .conflicted-app .info-dialog::backdrop { background: #000a; }
 .conflicted-app .info-dialog h2 { font: 26px/1.3 var(--serif); }
@@ -792,7 +791,7 @@
 .conflicted-app .info-dialog p { color: var(--muted); }
 .conflicted-app .info-dialog a { color: var(--link); }
 .conflicted-app .dialog-close { float: right; }
-.conflicted-app .table-scroll { overflow: auto; }
-.conflicted-app table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.conflicted-app th, .conflicted-app td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
-.conflicted-app caption { text-align: left; color: var(--muted); margin-bottom: 12px; }
+
+.conflicted-app .map-card { flex: 0 1 auto; }
+.conflicted-app .map-wrap { flex: 0 1 auto; width: 100%; }
+.conflicted-app #world-map { width: 100%; height: 100%; }

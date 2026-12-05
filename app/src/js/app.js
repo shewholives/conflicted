@@ -48,7 +48,8 @@
     .range(colors);
   let index = D.weeks.length - 1;
   const svg = d3.select("#world-map");
-  const mapWidth = 1000, mapHeight = 500;
+  const mapWidth = 1000;
+  let mapHeight = 500;
   const findDuration = 500, highlightDuration = 2200;
   const pattern = svg
     .append("defs")
@@ -82,6 +83,9 @@
   const projectedTop = d3.geoPath(projection).bounds(D.geo)[0][1];
   const projectedOffset = projection.translate();
   projection.translate([projectedOffset[0], projectedOffset[1] - projectedTop + 10]);
+  mapHeight = Math.ceil(d3.geoPath(projection).bounds(D.geo)[1][1] + 10);
+  svg.attr("viewBox", `0 0 ${mapWidth} ${mapHeight}`);
+  document.querySelector(".map-wrap").style.aspectRatio = `${mapWidth} / ${mapHeight}`;
   const path = d3.geoPath(projection),
     layer = svg.append("g");
   layer
@@ -634,8 +638,6 @@
       value.classList.toggle("stat-unavailable", /^(—|NA|N\/A)$/.test(value.textContent.trim()));
     });
     timeline.update();
-    window.CONFLICTED_CURRENT_WEEK = index;
-    document.dispatchEvent(new Event("conflicted:weekchange"));
     countries.attr("fill", (d) => {
       const r = getRecord(d.properties.id);
       return r ? color(r[0]) : "url(#no-data)";

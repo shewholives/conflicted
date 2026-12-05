@@ -45,6 +45,6 @@ accessibility checks. Python checks use `.venv/bin/python tests/test_database.py
 `tests/test_pipeline.py`, and `tests/test_recovery.py`.
 
 The app includes publication freshness, retryable loading, methodology help,
-and a keyboard-accessible country data table. See [database recovery](docs/recovery.md)
+and keyboard-accessible controls. See [database recovery](docs/recovery.md)
 for validated rollback and backups. To enforce CI before merging, configure a
 GitHub branch rule requiring the `checks` job; Vercel Git deployment is separate.
