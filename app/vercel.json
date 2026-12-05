@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "buildCommand": "python3 build.py",
+  "outputDirectory": "public",
+  "functions": {
+    "api/dashboard.py": {
+      "excludeFiles": "{assets/**,public/**,database/last-failed.db}"
+    }
+  }
+}

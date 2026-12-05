@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101C2A" />
+    <meta
+      name="description"
+      content="Conflicted: an interactive monitor of weekly reported political-violence fatalities, using the supplied ACLED snapshot."
+    />
+    <title>Conflicted | Monitoring Political Violence Worldwide</title>
+    <link rel="stylesheet" href="assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="src/css/styles.css" />
+    <link rel="stylesheet" href="src/css/layout.css" />
+    <script defer src="assets/d3.min.js"></script>
+    <script defer src="src/js/ui.js"></script>
+    <script defer src="src/js/metrics.js"></script>
+    <script defer src="src/js/display-metrics.js"></script>
+    <script defer src="src/js/bootstrap.js"></script>
+  </head>
+  <body class="conflicted-app">
+    <header class="topbar">
+      <a href="#overview" class="wordmark" aria-label="Conflicted overview"
+        ><svg viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="13" />
+          <ellipse cx="16" cy="16" rx="6" ry="13" />
+          <path d="M3 16h26M6 8h20M6 24h20" /></svg
+        ><span class="brand-lockup"
+          ><span class="brand-name">Conflicted</span
+          ><small>Monitoring Political Violence Worldwide</small></span
+        ></a
+      >
+      <div class="top-meta">
+        <span class="snapshot-dot"></span
+        ><span
+          >LATEST REPORTING WEEK<strong id="latest-week"
+            >Loading latest week…</strong
+          ></span
+        >
+      </div>
+    </header>
+    <main id="overview">
+      <section class="dashboard">
+        <div class="map-column">
+          <div class="map-card">
+            <div class="map-toolbar">
+              <span id="viewing-week" class="viewing-week" aria-live="polite"
+                >Loading week…</span
+              >
+              <div class="map-actions">
+                <button id="zoom-in" aria-label="Zoom in">+</button
+                ><button id="zoom-out" aria-label="Zoom out">−</button
+                ><button id="reset-map" aria-label="Reset map view">
+                  Reset view
+                </button>
+                <button id="overview-restore" aria-expanded="true"
+                  aria-controls="brief-content" aria-label="Expand weekly overview">
+                  Weekly Overview <span aria-hidden="true">›</span>
+                </button>
+              </div>
+            </div>
+            <div class="map-wrap">
+              <div class="country-select-wrap" id="country-select-wrap"></div>
+              <svg
+                id="world-map"
+                viewBox="0 0 1000 500"
+                preserveAspectRatio="xMidYMin meet"
+                role="img"
+                aria-label="Interactive world map of weekly reported fatalities by country"
+              >
+                <title>Weekly reported fatalities by country</title>
+              </svg>
+              <div class="map-hint">Scroll to zoom · Drag to explore</div>
+            </div>
+            <div class="legend" id="map-legend" aria-label="Fixed fatality colour scale">
+              <div class="legend-header">
+                <span class="eyebrow">REPORTED FATALITIES / WEEK</span>
+              </div>
+              <div class="legend-body" id="legend-content">
+                <div id="legend-bins"></div>
+                <div class="unknown-key">
+                  <i></i><span>No records/coverage unknown</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <section class="timeline" aria-label="Weekly timeline">
+            <div class="timeline-heading">
+              <div>
+                <span class="eyebrow">HISTORICAL TIMELINE</span
+                ><span id="week-title" class="selected-week"
+                  >Loading weekly data…</span
+                ><span id="week-position"></span>
+              </div>
+              <label class="date-label"
+                >Jump to week
+                <input
+                  type="date"
+                  id="week-date"
+                  aria-label="Jump to a date; selects its Saturday week start"
+              /></label>
+            </div>
+            <div class="timeline-controls">
+              <button
+                id="play"
+                class="play-button"
+                aria-label="Play weekly animation"
+              >
+                ▶ <span>Play</span></button
+              ><button
+                id="previous"
+                class="step-button"
+                aria-label="Previous week"
+              >
+                ←</button
+              ><input
+                id="week-slider"
+                type="range"
+                min="0"
+                value="0"
+                step="1"
+                aria-label="Selected week"
+              /><button id="next" class="step-button" aria-label="Next week">
+                →</button
+              ><select id="speed" aria-label="Playback speed">
+                <option value="1400">1× speed</option>
+                <option value="700">2× speed</option>
+                <option value="350">4× speed</option>
+              </select>
+            </div>
+            <div class="timeline-endpoints">
+              <span id="first-week"></span><span id="last-week"></span>
+            </div>
+          </section>
+        </div>
+        <aside
+          class="intelligence"
+          aria-label="Weekly overview sidebar"
+        >
+          <div class="intelligence-header">
+            <h2 id="sidebar-title">Weekly Overview</h2>
+            <button
+              id="sidebar-toggle"
+              aria-expanded="true"
+              aria-controls="brief-content"
+              aria-label="Collapse weekly overview"
+              title="Collapse weekly overview"
+            >
+              ‹
+            </button>
+          </div>
+          <div id="brief-content" tabindex="0" role="region" aria-label="Scrollable weekly overview or country news">
+            <div id="overview-content">
+            <section
+              class="kpis"
+              aria-label="Selected week indicators"
+              aria-live="polite"
+            >
+              <div class="kpi">
+                <span class="eyebrow">REPORTED FATALITIES</span
+                ><strong id="fatality-total">—</strong>
+              </div>
+              <div class="kpi kpi-change kpi-right">
+                <span class="eyebrow">WEEKLY CHANGE IN FATALITIES</span
+                ><strong id="weekly-change">—</strong>
+              </div>
+              <div class="kpi">
+                <span class="eyebrow">AFFECTED COUNTRIES</span
+                ><strong id="affected-total">—</strong>
+              </div>
+              <div class="kpi kpi-change kpi-right">
+                <span class="eyebrow">WEEKLY CHANGE IN AFFECTED COUNTRIES</span
+                ><strong id="affected-change">—</strong>
+              </div>
+              <div class="kpi kpi-wide">
+                <span class="eyebrow">POLITICAL VIOLENCE EVENTS</span
+                ><strong id="event-total">—</strong>
+              </div>
+            </section>
+            <section class="intelligence-section">
+              <div class="side-heading"><h3>Highest fatalities</h3></div>
+              <ol id="top-five" class="rank-list"></ol>
+            </section>
+            <section class="intelligence-section">
+              <div class="side-heading">
+                <h3>Regional fatalities</h3>
+              </div>
+              <div id="regional-overview"></div>
+            </section>
+            </div>
+            <section id="news-panel" aria-label="Country overview" hidden></section>
+          </div>
+          <button id="sidebar-scroll-hint" type="button" aria-controls="brief-content" hidden>More below ↓</button>
+        </aside>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <span>Conflicted</span>
+      <span>Source: <a href="https://acleddata.com/" target="_blank" rel="noopener noreferrer">ACLED</a> · Reported figures may be revised.</span>
+    </footer>
+    <div id="tooltip" role="tooltip" hidden></div>
+    <noscript
+      >This interactive monitor requires JavaScript.</noscript
+    >
+  </body>
+</html>

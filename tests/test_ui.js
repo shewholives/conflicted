@@ -1,0 +1,103 @@
+"use strict";
+const assert = require("node:assert/strict");
+const UI = require("../app/src/js/ui.js"),
+  DM = require("../app/src/js/display-metrics.js");
+assert.match(UI.weekLabel("1996-12-28"), /3 Jan 1997$/);
+assert.equal(UI.signed(-12), "−12");
+assert.equal(UI.percent({ percent: null }), "Not comparable");
+assert.equal(UI.percent({ percent: -100 }), "↓ 100.0%");
+assert.equal(DM.affectedChange({ 0: [10], 1: [100] }, { 0: [0] }).delta, 1);
+assert.equal(DM.affectedChange({ 0: [0] }, { 0: [5] }).delta, -1);
+assert.equal(DM.affectedChange({ 0: [1] }, { 1: [1] }).delta, null);
+assert.equal(DM.affectedChange({ 0: [0] }, { 0: [5] }).percent, -100);
+assert.equal(DM.affectedChange({ 0: [1] }, { 0: [0] }).percent, null);
+assert.equal(DM.affectedChange({ 0: [1] }, { 1: [1] }).percent, null);
+assert.equal(DM.fatalityShare(25, 100), 25);
+assert.equal(DM.fatalityShare(0, 0), null);
+function node() {
+  return {
+    value: "",
+    attrs: {},
+    setAttribute(k, v) {
+      this.attrs[k] = v;
+    },
+    checkValidity() {
+      return this.valid !== false;
+    },
+  };
+}
+const ids = [
+  "week-slider",
+  "week-date",
+  "play",
+  "speed",
+  "first-week",
+  "last-week",
+  "previous",
+  "next",
+  "week-position",
+];
+const nodes = Object.fromEntries(ids.map((id) => [id, node()]));
+nodes.speed.value = "1400";
+const listeners = {},
+  doc = {
+    getElementById: (id) => nodes[id],
+    addEventListener(name, fn) {
+      listeners[name] = fn;
+    },
+    hidden: false,
+  };
+let tick = null,
+  index = 2;
+const clock = {
+  setInterval(fn) {
+    tick = fn;
+    return 1;
+  },
+  clearInterval() {
+    tick = null;
+  },
+};
+const timeline = UI.createTimeline(["2026-09-12", "2026-09-19", "2026-09-26"], {
+  getIndex: () => index,
+  setIndex: (value) => {
+    index = value;
+    timeline.update();
+  },
+  document: doc,
+  clock,
+});
+timeline.update();
+assert(nodes.next.disabled);
+assert.equal(nodes["week-date"].value, "2026-09-26");
+nodes.play.onclick();
+assert.equal(index, 0);
+assert(nodes.previous.disabled);
+assert.equal(nodes.play.attrs["aria-label"], "Pause weekly animation");
+tick();
+assert.equal(index, 1);
+tick();
+assert.equal(index, 2);
+assert.equal(tick, null);
+assert.equal(nodes.play.attrs["aria-label"], "Play weekly animation");
+nodes.previous.onclick();
+assert.equal(index, 1);
+nodes.next.onclick();
+assert.equal(index, 2);
+nodes["week-date"].value = "2026-09-22";
+nodes["week-date"].onchange();
+assert.equal(index, 1);
+nodes["week-date"].valid = false;
+nodes["week-date"].value = "invalid";
+nodes["week-date"].onchange();
+assert.equal(nodes["week-date"].value, "2026-09-19");
+nodes["week-slider"].value = "0";
+nodes["week-slider"].oninput();
+assert.equal(index, 0);
+nodes.play.onclick();
+doc.hidden = true;
+listeners.visibilitychange();
+assert.equal(tick, null);
+console.log(
+  "PASS: shared date formatting, matched affected counts, shares, playback boundaries, stepping, date jumps, invalid input and hidden-tab pause.",
+);

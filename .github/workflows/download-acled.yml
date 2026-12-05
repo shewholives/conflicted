@@ -1,0 +1,84 @@
+name: Update ACLED database and news
+
+on:
+  schedule:
+    # Wednesday 04:30 UTC = 08:30 Dubai, after regional Monday/Tuesday releases.
+    - cron: '30 4 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: acled-database-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install locked pipeline dependencies
+        run: |
+          python -m pip install uv
+          uv sync --frozen
+      - name: Download all six workbooks together
+        env:
+          ACLED_USERNAME: ${{ secrets.ACLED_USERNAME }}
+          ACLED_PASSWORD: ${{ secrets.ACLED_PASSWORD }}
+        run: .venv/bin/python scripts/download_all_acled.py --output "$RUNNER_TEMP/acled-workbooks"
+      - name: Process complete batch, generate news, and publish SQLite
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: .venv/bin/python scripts/update_database.py --data-dir "$RUNNER_TEMP/acled-workbooks"
+      - name: Check published database
+        run: |
+          .venv/bin/python tests/test_database.py
+          .venv/bin/python tests/test_pipeline.py
+          node --check app/src/js/bootstrap.js
+          node --check app/src/js/app.js
+          node tests/test_ui.js
+          node tests/test_assets.js
+      - name: Save complete source batch
+        uses: actions/upload-artifact@v4
+        with:
+          name: acled-workbooks-${{ github.run_id }}
+          path: ${{ runner.temp }}/acled-workbooks/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Commit only the completed database
+        id: commit
+        run: |
+          git add app/database/conflicted.db
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update complete ACLED database and news"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Trigger configured Vercel deploy hook
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
+            curl --fail --silent --show-error --output /dev/null --request POST "$VERCEL_DEPLOY_HOOK"
+          fi
+      - name: Save failed batch for diagnosis
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed-acled-batch-${{ github.run_id }}
+          path: app/database/last-failed.db
+          if-no-files-found: ignore
+          retention-days: 7

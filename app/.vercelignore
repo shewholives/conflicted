@@ -1,0 +1,5 @@
+assets/countries.geojson
+**/__pycache__/
+.DS_Store
+.env*
+.vercel/

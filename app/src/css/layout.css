@@ -1,0 +1,718 @@
+/* Application layout and responsive sizing. Theme and components live in styles.css. */
+.conflicted-app main {
+  padding-top: 14px;
+  padding-bottom: 18px;
+}
+.conflicted-app .wordmark {
+  gap: 10px;
+  line-height: 1;
+}
+.conflicted-app .wordmark svg {
+  display: block;
+  flex-shrink: 0;
+}
+.conflicted-app .wordmark > .brand-lockup {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  color: var(--text);
+  margin: 0;
+  letter-spacing: 0;
+}
+.conflicted-app .brand-name {
+  font: 500 28px/1 var(--serif);
+  letter-spacing: -0.8px;
+  white-space: nowrap;
+}
+.conflicted-app .wordmark .brand-lockup small {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  margin: 0;
+  padding: 0 0 0 16px;
+  font: 400 12px/1.4 var(--sans);
+  color: var(--muted);
+  opacity: 0.85;
+  text-transform: none;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+/* Center visible lettering rather than the fonts' unequal leading space. */
+@supports (text-box-trim: trim-both) {
+  .conflicted-app .brand-name,
+  .conflicted-app .wordmark .brand-lockup small {
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+}
+/* Keep map controls close to the map, independent of sidebar height. */
+.conflicted-app .dashboard {
+  align-items: start;
+}
+.conflicted-app .map-column {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.conflicted-app .map-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+}
+.conflicted-app .map-wrap {
+  display: flex;
+  align-items: flex-start;
+  flex: 0 0 auto;
+}
+.conflicted-app #world-map {
+  flex: 1;
+  min-width: 0;
+}
+.conflicted-app .map-toolbar {
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 16px;
+  flex-shrink: 0;
+}
+.conflicted-app .viewing-week {
+  font: 12px/1.4 var(--mono);
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.conflicted-app .country-select-wrap {
+  top: 10px;
+  left: 18px;
+  margin: 0;
+}
+.conflicted-app .legend {
+  flex-shrink: 0;
+}
+.conflicted-app .legend-body {
+  align-items: stretch;
+}
+.conflicted-app .intensity-label {
+  display: block;
+  font: 10px/1.4 var(--sans);
+  color: var(--text);
+  margin-bottom: 2px;
+  white-space: normal;
+}
+.conflicted-app .intensity-range {
+  display: block;
+  font: 9px/1.4 var(--mono);
+  color: var(--muted);
+}
+.conflicted-app .timeline {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+.conflicted-app .timeline-heading > div {
+  flex-wrap: wrap;
+  gap: 7px 12px;
+}
+.conflicted-app .selected-week {
+  font: 11px var(--mono);
+  color: var(--text);
+}
+.conflicted-app #week-position {
+  flex-basis: 100%;
+  font-size: 9px;
+}
+
+/* Weekly overview: compact, consistently spaced readouts and ranked rows. */
+.conflicted-app .intelligence {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+.conflicted-app .intelligence-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+.conflicted-app .intelligence-header h2 {
+  margin: 0;
+  font-size: var(--font-panel);
+}
+.conflicted-app #brief-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.conflicted-app #sidebar-toggle {
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  font: 21px/1 var(--sans);
+  color: var(--muted);
+}
+.conflicted-app .intelligence .kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  margin: 0 0 2px;
+  padding: 0;
+}
+.conflicted-app .intelligence .kpi {
+  min-height: 88px;
+  padding: 12px 10px 11px;
+  border: 0;
+  margin: 0;
+}
+.conflicted-app .intelligence .kpi-right {
+  border-left: 1px solid var(--border);
+}
+.conflicted-app .intelligence .kpi-change {
+  min-height: 108px;
+}
+/* Stat typography is shared with the country overview below. */
+/* Keep the percentage value on its own line. */
+.conflicted-app .kpi-percent {
+  display: block;
+}
+.conflicted-app .intelligence .kpi:not(:first-child) {
+  border-top: 1px solid var(--border);
+}
+.conflicted-app .intelligence .kpi.kpi-wide {
+  grid-column: 1 / -1;
+  min-height: 80px;
+}
+
+.conflicted-app .intelligence-section {
+  padding: 14px 0;
+}
+.conflicted-app #overview-content > .intelligence-section:last-child {
+  margin-top: auto;
+  padding-bottom: 0;
+}
+.conflicted-app .rank-list li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--divider-soft);
+}
+.conflicted-app .rank-list li:last-child {
+  border-bottom: 0;
+}
+.conflicted-app .rank-name {
+  font-size: 12px;
+}
+.conflicted-app .rank-value {
+  font-size: var(--font-count);
+}
+.conflicted-app .rank-button .rank-number {
+  font: 10px var(--mono);
+  color: var(--muted);
+  min-width: 14px;
+}
+.conflicted-app .fatality-share-bar {
+  height: 4px;
+  background: var(--border);
+  margin-top: 9px;
+  border-radius: 1px;
+  overflow: hidden;
+}
+.conflicted-app .fatality-share-bar i {
+  height: 100%;
+  display: block;
+  background: var(--copper);
+}
+.conflicted-app #overview-restore {
+  display: none;
+}
+@media (min-width: 851px) {
+  /* The header is 68px; main's border-box includes its vertical padding. */
+  .conflicted-app main {
+    height: calc(100vh - 68px);
+    height: calc(100dvh - 68px);
+    min-height: 0;
+  }
+  .conflicted-app .dashboard,
+  .conflicted-app .map-column {
+    height: 100%;
+    min-height: 0;
+  }
+  .conflicted-app .map-card {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .conflicted-app .map-wrap {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .conflicted-app #world-map {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  .conflicted-app .timeline {
+    flex: 0 0 auto;
+    padding: 12px 16px;
+  }
+  .conflicted-app .legend {
+    padding: 10px 16px;
+  }
+  .conflicted-app .legend-body {
+    margin-top: 8px;
+  }
+  .conflicted-app .intelligence {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .conflicted-app .intelligence-header {
+    flex-shrink: 0;
+  }
+  .conflicted-app #brief-content {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+  }
+  .conflicted-app #overview-content {
+    flex: 0 0 auto;
+  }
+  .conflicted-app #news-panel {
+    padding: 0 0 12px;
+  }
+  .conflicted-app .news-back {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 0;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .conflicted-app #brief-content:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+  }
+  .conflicted-app .dashboard.brief-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .conflicted-app .brief-collapsed .intelligence {
+    display: none;
+  }
+  .conflicted-app .brief-collapsed #overview-restore {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 26px;
+    padding: 0 10px;
+    font: 11px var(--sans);
+    border-color: var(--border);
+    color: var(--text);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1150px) {
+  .conflicted-app .topbar {
+    gap: 24px;
+  }
+  .conflicted-app .brand-name {
+    font-size: 26px;
+  }
+}
+@media (max-width: 850px) {
+  .conflicted-app .timeline {
+    flex: 0 0 auto;
+  }
+  .conflicted-app .topbar {
+    flex-wrap: wrap;
+    gap: 12px;
+    height: auto;
+    min-height: 68px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .conflicted-app .top-meta {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .conflicted-app .wordmark .brand-lockup small {
+    font-size: 11px;
+  }
+  .conflicted-app .intelligence {
+    height: auto;
+  }
+  .conflicted-app .intelligence .kpi {
+    min-height: 85px;
+  }
+  .conflicted-app .map-card,
+  .conflicted-app .map-wrap {
+    flex: initial;
+  }
+  .conflicted-app #overview-content > .intelligence-section:last-child {
+    margin-top: 0;
+  }
+  .conflicted-app .brief-collapsed .intelligence {
+    padding: 14px 18px;
+  }
+  .conflicted-app .brief-collapsed .intelligence-header {
+    padding-bottom: 0;
+  }
+}
+@media (max-width: 520px) {
+  .conflicted-app main {
+    padding-top: 12px;
+  }
+  .conflicted-app .topbar {
+    padding: 10px 12px;
+    min-height: 66px;
+    gap: 12px;
+  }
+  .conflicted-app .wordmark {
+    gap: 7px;
+  }
+  .conflicted-app .wordmark svg {
+    width: 20px;
+    height: 20px;
+  }
+  .conflicted-app .brand-name {
+    font-size: 22px;
+  }
+  .conflicted-app .wordmark > .brand-lockup {
+    gap: 10px;
+  }
+  .conflicted-app .wordmark .brand-lockup small {
+    font-size: 9px;
+    padding-left: 10px;
+    max-width: 96px;
+    white-space: normal;
+  }
+  .conflicted-app .top-meta {
+    font-size: 7px;
+    letter-spacing: 0.6px;
+    gap: 5px;
+  }
+  .conflicted-app .top-meta strong {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+  .conflicted-app .selected-week {
+    font-size: 10px;
+    display: block;
+    margin-top: 6px;
+  }
+  .conflicted-app .timeline-heading {
+    gap: 7px;
+  }
+  .conflicted-app .map-toolbar {
+    padding: 8px 10px;
+    gap: 8px;
+    align-items: center;
+  }
+  .conflicted-app .viewing-week {
+    font-size: 9px;
+    max-width: 220px;
+  }
+  .conflicted-app .map-actions {
+    flex-shrink: 0;
+    gap: 4px;
+  }
+  .conflicted-app .map-actions button {
+    min-width: 24px;
+  }
+  .conflicted-app .intensity-label,
+  .conflicted-app .intensity-range {
+    font-size: 8px;
+  }
+  .conflicted-app .country-select-wrap {
+    top: 10px;
+    left: 11px;
+  }
+}
+
+
+.conflicted-app #overview-content { display: flex; flex-direction: column; flex: 1; }
+
+/* Separate the reported count from the news navigation action. */
+.conflicted-app .rank-button {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto auto;
+  gap: 6px;
+}
+.conflicted-app .rank-number { grid-column: 1; grid-row: 1; }
+.conflicted-app .rank-name { grid-column: 2; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conflicted-app .rank-value { grid-column: 3; grid-row: 1; white-space: nowrap; font-size: var(--font-count); }
+.conflicted-app .rank-unit { font: 10px var(--sans); color: var(--muted); }
+.conflicted-app .news-indicator {
+  grid-column: 4;
+  grid-row: 1;
+  border-left: 1px solid var(--border);
+  padding-left: 8px;
+  margin-left: 2px;
+  color: var(--link);
+  font-size: 11px;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.conflicted-app .rank-button:hover .news-indicator { color: var(--text); }
+
+/* Shared stat typography across weekly and country overviews. */
+.conflicted-app .intelligence .kpi .eyebrow,
+.conflicted-app .news-stats > div > span:first-child {
+  display: block;
+  font: 500 10px/1.5 var(--sans);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  min-height: 0;
+  flex: 1;
+}
+.conflicted-app .intelligence .kpi strong,
+.conflicted-app .news-stats strong {
+  font: 400 22px/1.3 var(--mono);
+  letter-spacing: -0.7px;
+  text-align: center;
+  margin: 8px 0 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Match the weekly overview's two-column stat cells. */
+.conflicted-app .news-stats {
+  gap: 0;
+  padding: 0;
+  align-items: stretch;
+  margin: 16px 0 8px;
+}
+.conflicted-app .news-stats > div {
+  min-height: 88px;
+  padding: 12px 10px 11px;
+}
+.conflicted-app .news-stats > div + div {
+  border-left: 1px solid var(--border);
+}
+.conflicted-app .news-stats strong {
+  text-align: center;
+  margin: 8px 0 5px;
+}
+
+
+/* Text controls and secondary labels use the same compact reading size. */
+.conflicted-app .country-selector,
+.conflicted-app .map-actions #reset-map,
+.conflicted-app .play-button,
+.conflicted-app #speed,
+.conflicted-app .date-label,
+.conflicted-app input[type="date"],
+.conflicted-app .news-back,
+.conflicted-app .news-indicator {
+  font-size: var(--font-meta);
+  line-height: 1.5;
+}
+.conflicted-app .selected-week,
+.conflicted-app .viewing-week {
+  font-family: var(--mono);
+}
+
+/* Equal-height cells let the labels grow without shifting value baselines. */
+.conflicted-app .intelligence .kpi,
+.conflicted-app .news-stats > div {
+  display: flex;
+  flex-direction: column;
+}
+.conflicted-app .intelligence .kpi.kpi-wide { min-height: 0; }
+.conflicted-app .intelligence .kpi.kpi-wide .eyebrow { flex: none; }
+/* The KPI grid already supplies the separator above the ranking. */
+.conflicted-app .kpis + .intelligence-section { border-top: 0; }
+.conflicted-app #sidebar-scroll-hint { display: none; }
+@media (min-width: 851px) {
+  .conflicted-app #sidebar-scroll-hint {
+    display: block;
+    flex: 0 0 auto;
+    width: 100%;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    padding: 8px 0 0;
+    color: var(--link);
+    font: var(--font-meta)/1.5 var(--sans);
+  }
+  .conflicted-app #brief-content { scrollbar-width: thin; scrollbar-color: var(--muted) var(--panel); }
+  .conflicted-app .legend { width: 190px; }
+  .conflicted-app .legend-header .eyebrow { font-size: 10px; }
+  .conflicted-app .intensity-label { font-size: 11px; }
+  .conflicted-app .intensity-range { font-size: 10px; }
+  .conflicted-app .unknown-key { font-size: 10px; }
+}
+@media (max-width: 850px) {
+  .conflicted-app .map-toolbar { flex-wrap: wrap; }
+  .conflicted-app .map-actions #reset-map { display: inline-flex; align-items: center; }
+  .conflicted-app .map-actions button,
+  .conflicted-app .play-button,
+  .conflicted-app .step-button,
+  .conflicted-app #speed,
+  .conflicted-app #sidebar-toggle { min-width: 36px; min-height: 36px; }
+  .conflicted-app .country-selector { min-height: 36px; }
+  .conflicted-app #speed { max-width: none; width: 82px; flex-shrink: 0; }
+  .conflicted-app .country-select-wrap { top: 10px; }
+  .conflicted-app .viewing-week { font-size: 11px; max-width: none; }
+  .conflicted-app #legend-bins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .conflicted-app .intensity-label, .conflicted-app .intensity-range { font-size: 10px; }
+  .conflicted-app .unknown-key { font-size: 11px; }
+}
+
+/* Bottom overlay: the legend never takes space from the map or timeline. */
+.conflicted-app .legend {
+  position: absolute;
+  z-index: 3;
+  top: auto;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: auto;
+  max-height: none;
+  padding: 4px 10px;
+  background: var(--panel);
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
+.conflicted-app .legend-header { gap: 8px; }
+.conflicted-app .legend-header .eyebrow { font-size: 10px; }
+.conflicted-app .legend-body { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+.conflicted-app #legend-bins { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); flex: 1; gap: 6px 0; }
+.conflicted-app .legend-bin { display: grid; grid-template-columns: auto auto; justify-content: stretch; align-items: center; gap: 2px 4px; white-space: nowrap; }
+.conflicted-app .legend-bin i { grid-column: 1 / -1; width: 100%; height: 6px; margin: 0; border: 0; border-radius: 0; }
+.conflicted-app .intensity-label { margin: 0; padding-left: 4px; font-size: 11px; }
+.conflicted-app .intensity-range { font-size: 10px; padding-right: 4px; text-align: right; }
+.conflicted-app .unknown-key { margin: 0; padding: 0 0 0 12px; border-top: 0; border-left: 1px solid var(--border); font-size: 10px; }
+.conflicted-app .map-hint { top: 12px; bottom: auto; }
+@media (max-width: 850px) {
+  .conflicted-app .legend { padding: 4px 8px; }
+  .conflicted-app .legend-body { flex-wrap: wrap; gap: 6px; }
+  .conflicted-app #legend-bins { grid-template-columns: repeat(3, minmax(0, 1fr)); flex-basis: 100%; gap: 6px 0; }
+  .conflicted-app .unknown-key { border: 0; padding: 0; }
+}
+
+
+@media (min-width: 851px) and (max-width: 1150px) {
+  .conflicted-app #legend-bins { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Boundary ticks with centered labels for the fatality scale. */
+.conflicted-app .legend-bin i {
+  position: relative;
+  margin-bottom: 5px;
+  overflow: visible;
+}
+.conflicted-app .legend-bin i::before,
+.conflicted-app .legend-bin:last-child i::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: -4px;
+  width: 1px;
+  background: var(--text);
+}
+.conflicted-app .legend-bin i::before { left: 0; }
+.conflicted-app .legend-bin:last-child i::after { right: 0; }
+
+.conflicted-app .legend-bin { display: flex; flex-wrap: wrap; justify-content: center; }
+.conflicted-app .legend-bin i { flex: 0 0 100%; }
+.conflicted-app .legend-bin .intensity-label { text-align: right; padding: 0; }
+.conflicted-app .legend-bin .intensity-range { text-align: left; padding: 0; }
+
+/* Align the unknown-coverage key with the scale and its label baseline. */
+.conflicted-app .legend-body { align-items: flex-start; margin-top: 6px; gap: 16px; }
+.conflicted-app .legend .unknown-key {
+  display: grid;
+  grid-template-rows: 6px auto;
+  justify-items: center;
+  gap: 7px;
+  flex: 0 0 180px;
+  margin: 0;
+  padding: 0 0 0 16px;
+  border-left: 1px solid var(--border);
+  line-height: 1.5;
+  text-align: center;
+}
+.conflicted-app .legend .unknown-key i {
+  width: 28px;
+  height: 6px;
+  margin: 0;
+  border-radius: 0;
+}
+.conflicted-app .legend-bin { line-height: 1.5; }
+@media (max-width: 850px) {
+  .conflicted-app .legend .unknown-key {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-basis: 100%;
+    padding: 4px 0 0;
+    border-left: 0;
+  }
+  .conflicted-app .legend .unknown-key i { width: 24px; flex: 0 0 24px; }
+}
+
+/* Give unknown coverage the same swatch width as one scale segment. */
+@media (min-width: 851px) {
+  .conflicted-app .legend-body {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 1fr);
+  }
+  .conflicted-app .legend .unknown-key {
+    min-width: 0;
+    padding: 0;
+    border-left: 0;
+  }
+  .conflicted-app .legend .unknown-key i { width: 100%; }
+}
+@media (min-width: 851px) and (max-width: 1150px) {
+  .conflicted-app .legend-body { grid-template-columns: minmax(0, 4fr) minmax(0, 1fr); }
+}
+@media (max-width: 850px) {
+  .conflicted-app .legend .unknown-key i { width: calc(100% / 3); flex-basis: calc(100% / 3); }
+}
+
+/* Consistent stat hierarchy: neutral titles, semantic value colors. */
+.conflicted-app .intelligence .kpi .eyebrow,
+.conflicted-app .news-stats > div > span:first-child { color: #bbc6cf; }
+.conflicted-app #event-total,
+.conflicted-app #affected-total,
+.conflicted-app .news-share-stat strong { color: var(--text); }
+.conflicted-app .intelligence strong.stat-unavailable { color: var(--muted); }
+
+.conflicted-app .legend .unknown-key span {
+  font-size: 8px;
+  line-height: 15px;
+  white-space: nowrap;
+  letter-spacing: -0.2px;
+}
+
+.conflicted-app .news-list-title {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 20px;
+}
+
+@media (min-width: 851px) {
+  .conflicted-app .legend { overflow-y: auto; overscroll-behavior: contain; }
+  .conflicted-app .legend-header .eyebrow { letter-spacing: 0.7px; line-height: 1.6; }
+}
