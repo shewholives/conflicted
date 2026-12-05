@@ -368,14 +368,14 @@
     const name = countryOpen ? "country overview" : trendsActive ? "global trends" : "weekly overview";
     document.querySelector(".intelligence").setAttribute("aria-label", name + " sidebar");
     $("brief-content").setAttribute("aria-label", "Scrollable " + name);
-    const label = ($("brief-content").hidden ? "Expand " : "Collapse ") + name;
+    const label = ($("brief-content").hidden ? "Expand " : "Collapse ") + "Sidebar";
     $("sidebar-toggle").setAttribute("aria-label", label);
     $("sidebar-toggle").title = label;
     const collapsed = $("brief-content").hidden;
     $("sidebar-toggle").textContent = window.matchMedia("(min-width: 851px)").matches
       ? (collapsed ? "›" : "‹") : (collapsed ? "⌄" : "⌃");
-    $("overview-restore").setAttribute("aria-label", "Expand " + name);
-    $("overview-restore").firstChild.textContent = countryOpen ? "Country Overview " : "Weekly Overview ";
+    $("overview-restore").setAttribute("aria-label", "Expand Sidebar");
+    $("overview-restore").firstChild.textContent = "Sidebar ";
     requestAnimationFrame(updateScrollHint);
   }
   function updateScrollHint() {
@@ -653,17 +653,19 @@
   }
   function renderTrends() {
     const panel=$("trends-panel"), result=window.ConflictedTrends.calculate(D,index);
-    panel.replaceChildren(el("p", `Four weeks ending ${weekLabel(D.weeks[index]).split(" – ")[1]}`, "news-meta"),
-      el("p", "Fatalities and patterns: preceding 12-week baseline. Geography: previous four weeks. Calculated from recorded data; coverage changes may affect results.", "news-meta"));
+    panel.replaceChildren();
     const titles={escalating:"Escalating",deescalating:"De-escalating",patterns:"Changing patterns",widening:"Widening geographic activity"};
     for (const [key, title] of Object.entries(titles)) {
       const entries=result.groups[key], section=el("section","","trend-section");
-      section.append(el("h3", `${title} · ${entries.length}`));
+      section.classList.add(`trend-${key}`);
+      const heading=el("h3", ""), icon=el("span", {escalating:"↗",deescalating:"↘",patterns:"⇄",widening:"⤢"}[key], "trend-icon");
+      icon.setAttribute("aria-hidden","true");
+      heading.append(icon,document.createTextNode(title));
+      section.append(heading);
       const eligible=result.eligible[key==='escalating'||key==='deescalating'?'fatalities':key];
-      section.append(el("p", `${eligible} countries with sufficient comparable records`, "news-meta"));
       if (!entries.length) section.append(el("p",eligible ? "No countries meet this criterion." : "Insufficient data for this period.","news-meta"));
       const list=el("ul","","trend-list");
-      entries.forEach((entry,i)=>{
+      entries.slice(0,3).forEach(entry=>{
         const row=el("li",""), button=el("button","","trend-country");
         let detail;
         if(key==='patterns') detail=`${entry.type} share ${entry.points>=0?'increased':'decreased'} ${Math.abs(entry.points).toFixed(1)} percentage points`;
@@ -671,15 +673,9 @@
         else detail=entry.percent===null ? `Above a zero baseline · ${entry.recent.toFixed(1)} fatalities/week` : `${entry.percent>=0?'↑':'↓'} ${Math.abs(entry.percent).toFixed(1)}% ${entry.percent>=0?'above':'below'} baseline · ${entry.recent.toFixed(1)} vs ${entry.baseline.toFixed(1)} fatalities/week`;
         button.append(el("strong",entry.name),el("span",detail));
         button.onclick=()=>{selector.value=String(entry.id);selector.dispatchEvent(new Event("change"));};
-        row.append(button);row.hidden=i>=3;list.append(row);
+        row.append(button);list.append(row);
       });
       section.append(list);
-      if(entries.length>3) {
-        const more=el("button",`Show all ${entries.length}`,"trend-more");
-        more.setAttribute("aria-expanded","false");
-        more.onclick=()=>{const expand=more.getAttribute("aria-expanded")==="false";[...list.children].forEach((r,i)=>r.hidden=!expand&&i>=3);more.setAttribute("aria-expanded",String(expand));more.textContent=expand?"Show fewer":`Show all ${entries.length}`;requestAnimationFrame(updateScrollHint);};
-        section.append(more);
-      }
       panel.append(section);
     }
     requestAnimationFrame(updateScrollHint);

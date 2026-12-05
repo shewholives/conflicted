@@ -62,8 +62,8 @@
                   Reset view
                 </button>
                 <button id="overview-restore" aria-expanded="true"
-                  aria-controls="brief-content" aria-label="Expand weekly overview">
-                  Weekly Overview <span aria-hidden="true">›</span>
+                  aria-controls="brief-content" aria-label="Expand Sidebar">
+                  Sidebar <span aria-hidden="true">›</span>
                 </button>
               </div>
             </div>
@@ -151,14 +151,14 @@
               id="sidebar-toggle"
               aria-expanded="true"
               aria-controls="brief-content"
-              aria-label="Collapse weekly overview"
-              title="Collapse weekly overview"
+              aria-label="Collapse Sidebar"
+              title="Collapse Sidebar"
             >
               ‹
             </button>
           </div>
           <nav class="overview-tabs" aria-label="Overview views">
-            <button id="show-overview" type="button" aria-pressed="true">Overview</button>
+            <button id="show-overview" type="button" aria-pressed="true">Weekly Overview</button>
             <button id="show-trends" type="button" aria-pressed="false">Global Trends</button>
           </nav>
           <div id="brief-content" tabindex="0" role="region" aria-label="Scrollable weekly overview or country news">
@@ -208,11 +208,11 @@
       </section>
     </main>
     <footer class="site-footer">
+      <span id="data-freshness">Dataset update time unavailable</span>
       <div class="footer-tools">
-        <span id="data-freshness">Dataset update time unavailable</span>
+        <a class="footer-button" href="https://acleddata.com/conflict-data/download-data-files/aggregated-data" target="_blank" rel="noopener noreferrer">Source: ACLED ↗</a>
         <button id="open-methodology" type="button">Methodology &amp; help</button>
       </div>
-      <span>Source: <a href="https://acleddata.com/" target="_blank" rel="noopener noreferrer">ACLED</a></span>
     </footer>
     <dialog id="methodology-dialog" aria-labelledby="methodology-title" class="info-dialog">
       <form method="dialog"><button class="dialog-close" aria-label="Close methodology">Close ×</button></form>

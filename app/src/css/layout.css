@@ -804,4 +804,18 @@
 .conflicted-app .trend-country { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--border); padding: 10px 0; background: transparent; }
 .conflicted-app .trend-country strong { display: block; color: var(--link); font: 600 13px/1.5 var(--sans); }
 .conflicted-app .trend-country span { display: block; color: var(--muted); font: 12px/1.6 var(--sans); }
-.conflicted-app .trend-more { margin-top: 8px; color: var(--link); font: 12px var(--sans); }
+
+.conflicted-app .site-footer .footer-tools { margin-left: auto; justify-content: flex-end; gap: 10px; }
+.conflicted-app .footer-tools .footer-button,
+.conflicted-app .footer-tools button { display: inline-flex; align-items: center; min-height: 30px; box-sizing: border-box; padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--control-radius); background: transparent; color: var(--link); text-decoration: none; font: 11px/1.5 var(--sans); }
+.conflicted-app .footer-tools .footer-button:hover,
+.conflicted-app .footer-tools button:hover { border-color: var(--muted); background: var(--surface); }
+.conflicted-app .trend-section { border: 1px solid var(--border); border-left: 3px solid var(--trend-accent); border-radius: var(--control-radius); padding: 12px; margin-top: 12px; }
+.conflicted-app .trend-section:first-child { margin-top: 0; }
+.conflicted-app .trend-escalating { --trend-accent: var(--increase); }
+.conflicted-app .trend-deescalating { --trend-accent: var(--decrease); }
+.conflicted-app .trend-patterns { --trend-accent: var(--gold); }
+.conflicted-app .trend-widening { --trend-accent: var(--link); }
+.conflicted-app .trend-section h3 { display: flex; align-items: center; gap: 9px; }
+.conflicted-app .trend-icon { color: var(--trend-accent); flex: 0 0 24px; font: 24px/1 var(--sans); text-align: center; }
+.conflicted-app .trend-list li:last-child .trend-country { border-bottom: 0; padding-bottom: 0; }

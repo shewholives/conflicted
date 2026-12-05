@@ -87,6 +87,7 @@ test('map footer sits close to southern land and footer uses local time', async 
   const page = await context.newPage();
   await ready(page);
   await expect(page.locator('#data-freshness')).toContainText('(local time)');
+  await expect(page.locator('#data-freshness')).toContainText(/(?:am|pm)/i);
   const gap = await page.evaluate(() => {
     const bottom = Math.max(...[...document.querySelectorAll('.country-shape')].map(node => node.getBoundingClientRect().bottom));
     return document.querySelector('#map-legend').getBoundingClientRect().top - bottom;
@@ -100,6 +101,8 @@ test('global trends follows timeline and highlights a listed country', async ({p
   await page.getByRole('button',{name:'Global Trends',exact:true}).click();
   await expect(page.locator('#trends-panel')).toBeVisible();
   await expect(page.locator('#trends-panel h3')).toHaveCount(4);
+  for (const section of await page.locator('.trend-section').all()) expect(await section.locator('li').count()).toBeLessThanOrEqual(3);
+  await expect(page.locator('#trends-panel')).not.toContainText('sufficient comparable records');
   await accessibility(page);
   const entry=page.locator('.trend-country').first();
   if(await entry.count()) {
@@ -110,6 +113,6 @@ test('global trends follows timeline and highlights a listed country', async ({p
   }
   await page.locator('#week-slider').focus();await page.keyboard.press('Home');
   await expect(page.locator('#trends-panel')).toContainText('Insufficient data');
-  await page.getByRole('button',{name:'Overview',exact:true}).click();
+  await page.getByRole('button',{name:'Weekly Overview',exact:true}).click();
   await expect(page.locator('#overview-content')).toBeVisible();
 });

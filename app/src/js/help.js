@@ -11,7 +11,7 @@
     const value = freshness?.publishedAt;
     const date = value ? new Date(value.replace(' ', 'T') + (/Z$|[+-]\d\d:\d\d$/.test(value) ? '' : 'Z')) : null;
     $('data-freshness').textContent = date && !Number.isNaN(date.valueOf())
-      ? `Dataset updated: ${new Intl.DateTimeFormat('en-GB', {dateStyle: 'medium', timeStyle: 'short'}).format(date)} (local time)`
+      ? `Dataset updated: ${new Intl.DateTimeFormat('en-GB', {dateStyle: 'medium', timeStyle: 'short', hour12: true}).format(date)} (local time)`
       : 'Dataset update time unavailable';
 
   }
