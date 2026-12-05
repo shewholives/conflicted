@@ -21,7 +21,7 @@ Methods and coverage limits are explained in the app’s Methodology & help.
 python3 scripts/serve.py
 ```
 
-Open http://127.0.0.1:8080. The committed SQLite database is ready to use.
+Open http://127.0.0.1:8080. The committed SQLite database is ready to use. Builds export a versioned dashboard snapshot for fast loading; each deployment publishes the updated data.
 
 Install pipeline dependencies with `uv sync --frozen`.
 

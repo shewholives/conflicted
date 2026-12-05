@@ -414,7 +414,7 @@
       selector.value = saved.selection;
       svg.interrupt();
       if (reducedMotion) svg.call(zoom.transform, saved.transform);
-      else svg.transition().duration(400).ease(d3.easeCubicInOut).call(zoom.transform, saved.transform);
+      else svg.transition().duration(900).ease(d3.easeCubicInOut).call(zoom.transform, saved.transform);
     }
     if (restoreFocus && newsTrigger?.isConnected) {
       suppressRankTip = true;
@@ -710,11 +710,11 @@
         button.setAttribute("aria-describedby",description.id);
         const showDetail=()=>{
           hideTip();
-          const box=name.getBoundingClientRect();
+          const box=headline.getBoundingClientRect();
           UI.floatingLabel($("trend-tooltip"),detail,box.left+box.width/2,box.top);
         };
-        name.onpointerenter=showDetail;
-        name.onpointerleave=()=>{$("trend-tooltip").hidden=true;};
+        headline.onpointerenter=showDetail;
+        headline.onpointerleave=()=>{$("trend-tooltip").hidden=true;};
         button.onfocus=showDetail;
         button.onblur=()=>{$("trend-tooltip").hidden=true;};
         button.onkeydown=(event)=>{if(event.key==='Escape') $("trend-tooltip").hidden=true;};

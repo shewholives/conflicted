@@ -17,7 +17,8 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
     try {
-      const response = await fetch('/api/dashboard', {signal: controller.signal});
+      const dataUrl = document.querySelector('meta[name="dashboard-data"]')?.content || '/api/dashboard';
+      const response = await fetch(dataUrl, {signal: controller.signal});
       if (!response.ok) throw new Error('Dataset unavailable');
       const payload = await response.json();
       if (!payload.data?.weeks?.length || !payload.data?.records?.length || !payload.data?.geo || !payload.regions || !payload.news) throw new Error('Incomplete dataset');

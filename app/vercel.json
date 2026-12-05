@@ -6,5 +6,16 @@
     "api/dashboard.py": {
       "excludeFiles": "{assets/**,public/**,database/last-failed.db}"
     }
-  }
+  },
+  "headers": [
+    {
+      "source": "/dashboard-:hash.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
 }

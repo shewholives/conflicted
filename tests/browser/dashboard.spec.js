@@ -39,15 +39,15 @@ test('week navigation, playback, country search, news and historical coverage', 
   expect(errors).toEqual([]);
 });
 test('loading failure, invalid response and retry recover', async ({page}) => {
-  await page.route('**/api/dashboard', route => route.fulfill({status: 503, body: '{}'}));
+  await page.route('**/dashboard-*.json', route => route.fulfill({status: 503, body: '{}'}));
   await page.goto('/');
   await expect(page.getByRole('heading', {name: 'Unable to load dashboard'})).toBeVisible();
   await expect(page.locator('#overview')).toBeHidden();
-  await page.unroute('**/api/dashboard');
-  await page.route('**/api/dashboard', route => route.fulfill({contentType: 'application/json', body: '{}'}));
+  await page.unroute('**/dashboard-*.json');
+  await page.route('**/dashboard-*.json', route => route.fulfill({contentType: 'application/json', body: '{}'}));
   await page.getByRole('button', {name: 'Retry loading data'}).click();
   await expect(page.getByRole('button', {name: 'Retry loading data'})).toBeVisible();
-  await page.unroute('**/api/dashboard');
+  await page.unroute('**/dashboard-*.json');
   await page.getByRole('button', {name: 'Retry loading data'}).click();
   await expect(page.locator('#overview')).toHaveAttribute('aria-busy', 'false');
   await expect(page.locator('.country-selector')).toHaveCount(1);
@@ -74,7 +74,7 @@ test('narrow layout does not overflow and supports country overview', async ({pa
 });
 test('loading status and timeout provide an accessible retry', async ({page}) => {
   await page.clock.install();
-  await page.route('**/api/dashboard', () => {});
+  await page.route('**/dashboard-*.json', () => {});
   await page.goto('/');
   await expect(page.getByRole('heading', {name: 'Loading dashboard'})).toBeVisible();
   await expect(page.locator('#overview')).toBeHidden();
@@ -129,6 +129,9 @@ test('trend details appear on country hover and keyboard focus', async ({page}) 
   await expect(page.locator('#trend-tooltip')).toHaveText(detail);
   await expect(page.locator('#trend-tooltip')).toBeVisible();
   await page.screenshot({path: 'test-results/trend-hover.png'});
+  await row.locator('.trend-metric').hover();
+  await expect(page.locator('#trend-tooltip')).toBeVisible();
+  await expect(page.locator('#trend-tooltip')).toHaveText(detail);
   await page.mouse.move(10, 10);
   await expect(page.locator('#trend-tooltip')).toBeHidden();
   await row.focus();
