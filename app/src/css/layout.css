@@ -803,7 +803,7 @@
 .conflicted-app .trend-section h3 { font: 20px/1.3 var(--serif); margin: 0 0 6px; }
 .conflicted-app .trend-list { list-style: none; padding: 0; margin: 0; }
 .conflicted-app .trend-country { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--border); padding: 10px 0; background: transparent; }
-.conflicted-app .trend-country strong { display: block; color: var(--link); font: 600 13px/1.5 var(--sans); }
+.conflicted-app .trend-country strong { display: block; color: var(--text); font: 600 13px/1.5 var(--sans); }
 .conflicted-app .trend-country span { display: block; color: var(--muted); font: 12px/1.6 var(--sans); }
 
 .conflicted-app .site-footer .footer-tools { margin-left: auto; justify-content: flex-end; gap: 10px; }
@@ -823,8 +823,10 @@
 
 .conflicted-app .trend-country { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; }
 .conflicted-app .trend-country .trend-rank { font: 12px/1.6 var(--mono); padding-top: 1px; }
-.conflicted-app .trend-country .trend-country-headline { color: var(--link); font: 600 13px/1.5 var(--sans); }
+.conflicted-app .trend-country .trend-country-headline { color: var(--text); font: 600 13px/1.5 var(--sans); }
 .conflicted-app .trend-country-headline strong { display: inline; }
+.conflicted-app .trend-country-headline strong:hover,
+.conflicted-app .trend-country:focus-visible strong { text-decoration: underline; text-underline-offset: 3px; }
 .conflicted-app .trend-country .trend-metric { display: inline; margin-left: 8px; white-space: nowrap; color: var(--trend-accent); font: inherit; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .floating-label { position: fixed; z-index: 120; max-width: min(300px, calc(100vw - 16px)); padding: 8px 10px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: var(--control-radius); box-shadow: 0 4px 16px #0003; font: 12px/1.5 var(--sans); pointer-events: none; }
@@ -840,13 +842,9 @@
 .conflicted-app .timeline-endpoints { font-size: 11px; color: var(--muted); }
 .conflicted-app .intensity-range,
 .conflicted-app .legend .unknown-key span { font-size: 11px; color: var(--text); }
-.conflicted-app .trend-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; border-bottom: 1px solid var(--border); }
+.conflicted-app .trend-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; border-bottom: 1px solid var(--border); }
 .conflicted-app .trend-row:last-child { border-bottom: 0; }
 .conflicted-app .trend-row .trend-country { border-bottom: 0; min-height: 44px; }
-.conflicted-app .trend-info { width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--trend-accent); font: 20px var(--sans); }
-.conflicted-app .trend-info[aria-expanded="true"] { background: var(--surface); }
-.conflicted-app .trend-expanded-detail { grid-column: 1 / -1; margin: 0; padding: 8px 0 12px 24px; color: var(--muted); font: 12px/1.6 var(--sans); }
-.conflicted-app .trend-expanded-detail[hidden] { display: none; }
 .conflicted-app .dialog-header { position: sticky; top: -24px; z-index: 1; display: flex; align-items: center; gap: 12px; margin: -24px -24px 20px; padding: 16px 24px; background: var(--panel); border-bottom: 1px solid var(--border); }
 .conflicted-app .dialog-header h2 { flex: 1; margin: 0; }
 .conflicted-app .dialog-header form { flex-shrink: 0; margin: 0; }

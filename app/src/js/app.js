@@ -241,11 +241,6 @@
       host.append(row);
     });
   }
-  function unknownText(id) {
-    return id != null && D.observed[index].includes(id)
-      ? "Other event types have records this week, but the selected political-violence categories do not. Their fatalities remain unknown."
-      : "Missing records do not confirm zero fatalities or an absence of violence.";
-  }
   function hideTip() {
     pinnedTip = false;
     $("tooltip").hidden = true;
@@ -283,7 +278,7 @@
     } else {
       tip.append(
         el("div", "No records / coverage unknown"),
-        el("div", unknownText(id), "tip-note"),
+        el("div", "Missing records do not confirm zero fatalities or an absence of violence.", "tip-note"),
       );
     }
     tip.hidden = false;
@@ -314,11 +309,12 @@
   selector.className = "country-selector";
   selector.onchange = () => {
     if (selector.value === "") return hideTip();
+    const selectedId = +selector.value;
     if (!$("news-panel").hidden) {
       if (getRecord(+selector.value)) return openNews(+selector.value, null);
       closeNews();
     }
-    focusCountry(+selector.value);
+    focusCountry(selectedId);
   };
   function focusCountry(id, showPopup = true) {
     selector.value = String(id);
@@ -379,6 +375,7 @@
     },
   });
   let newsTrigger = null, suppressRankTip = false, trendsActive = false;
+  let preNewsMapView = null;
   function syncSidebarLabels() {
     const countryOpen = !$("news-panel").hidden;
     const name = countryOpen ? "country overview" : trendsActive ? "global trends" : "weekly overview";
@@ -410,6 +407,15 @@
     $("sidebar-title").textContent = trendsActive ? "Global Trends" : "Weekly Overview";
     countries.classed("news-highlight", false);
     points.classed("news-highlight", false);
+    if (wasNewsOpen && preNewsMapView) {
+      const saved = preNewsMapView;
+      preNewsMapView = null;
+      clearHighlight();
+      selector.value = saved.selection;
+      svg.interrupt();
+      if (reducedMotion) svg.call(zoom.transform, saved.transform);
+      else svg.transition().duration(400).ease(d3.easeCubicInOut).call(zoom.transform, saved.transform);
+    }
     if (restoreFocus && newsTrigger?.isConnected) {
       suppressRankTip = true;
       newsTrigger.focus({preventScroll: true});
@@ -419,6 +425,9 @@
     syncSidebarLabels();
   }
   function openNews(id, trigger) {
+    if ($("news-panel").hidden) {
+      preNewsMapView = { transform: d3.zoomTransform(svg.node()), selection: selector.value };
+    }
     focusCountry(id, false);
     const news = window.CONFLICTED_NEWS?.byWeek?.[D.weeks[index]] || window.CONFLICTED_NEWS;
     const name = D.countries[id];
@@ -528,7 +537,7 @@
       button.setAttribute("aria-label", `${D.countries[id]}: ${fmt(record[0])} fatalities. Open country overview and news.`);
       button.onclick = () => openNews(+id, button);
       button.onpointermove = (event) => {
-        if (event.target.closest(".news-indicator")) {
+        if (!event.target.closest(".rank-name")) {
           hideTip();
           return;
         }
@@ -595,7 +604,7 @@
       row.append(heading, bar);
       row.title = g.observed
         ? `${g.observed} ${g.observed === 1 ? "location" : "locations"} with records`
-        : "No selected-type records / coverage unknown";
+        : "No records / coverage unknown";
       host.append(row);
     });
   }
@@ -714,21 +723,7 @@
         button.append(el("span",String(rank+1),"trend-rank"),content);
         button.onclick=()=>{$("trend-tooltip").hidden=true;selector.value=String(entry.id);selector.dispatchEvent(new Event("change"));};
         row.className = "trend-row";
-        const info = el("button", "ⓘ", "trend-info");
-        info.type = "button";
-        info.setAttribute("aria-label", `${entry.name}: ${title} details`);
-        info.setAttribute("aria-expanded", "false");
-        const expanded = el("p", detail, "trend-expanded-detail");
-        expanded.id = `trend-expanded-${key}-${rank}`;
-        expanded.hidden = true;
-        info.setAttribute("aria-controls", expanded.id);
-        info.onclick = () => {
-          $("trend-tooltip").hidden = true;
-          expanded.hidden = !expanded.hidden;
-          info.setAttribute("aria-expanded", String(!expanded.hidden));
-          requestAnimationFrame(updateScrollHint);
-        };
-        row.append(button, info, expanded);list.append(row);
+        row.append(button);list.append(row);
       });
       section.append(list);
       panel.append(section);

@@ -205,20 +205,22 @@ test('retained news weeks remain reachable through the timeline', async ({page})
   }
 });
 
-test('touch trend explanations expand without changing the selected country', async ({browser}) => {
-  const context = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true});
-  const page = await context.newPage();
+test('trend explanations appear on country hover and keyboard focus', async ({page}) => {
   await ready(page);
-  await page.getByRole('button', {name: 'Global Trends', exact: true}).tap();
-  const info = page.locator('.trend-info').first();
-  await info.tap();
-  await expect(info).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('.trend-expanded-detail').first()).toBeVisible();
+  await page.getByRole('button', {name: 'Global Trends', exact: true}).click();
+  await expect(page.locator('.trend-info')).toHaveCount(0);
+  const country = page.locator('.trend-country').first();
+  const detail = await country.locator('.visually-hidden').textContent();
+  await country.locator('strong').hover();
+  await expect(page.locator('#trend-tooltip')).toBeVisible();
+  await expect(page.locator('#trend-tooltip')).toHaveText(detail);
+  await page.locator('#viewing-week').hover();
+  await expect(page.locator('#trend-tooltip')).toBeHidden();
+  await country.focus();
+  await expect(page.locator('#trend-tooltip')).toBeVisible();
+  await country.press('Escape');
+  await expect(page.locator('#trend-tooltip')).toBeHidden();
   await expect(page.locator('.country-selector')).toHaveValue('');
-  await accessibility(page);
-  await info.tap();
-  await expect(page.locator('.trend-expanded-detail').first()).toBeHidden();
-  await context.close();
 });
 
 test('country overview and map selection stay synchronized in both directions', async ({page}) => {
@@ -257,4 +259,22 @@ test('mobile search clears map, legend stays compact, and help close remains rea
   await page.getByRole('button', {name: 'Close methodology'}).click();
   await expect(page.locator('dialog')).toBeHidden();
   await accessibility(page);
+});
+
+test('closing news restores the previous map view after switching countries', async ({page}) => {
+  await ready(page);
+  const view = () => page.locator('#world-map').evaluate(node => {
+    const {x, y, k} = window.d3.zoomTransform(node);
+    return {x, y, k};
+  });
+  await page.locator('#zoom-in').click();
+  await expect.poll(async () => (await view()).k).toBe(1.5);
+  const before = await view();
+  await page.locator('#top-five button').first().click();
+  await expect.poll(async () => (await view()).k).not.toBe(before.k);
+  await page.locator('.country-selector').selectOption({label: 'Sudan'});
+  await page.getByRole('button', {name: '← Weekly overview'}).click();
+  await expect.poll(view).toEqual(before);
+  await expect(page.locator('.country-selector')).toHaveValue('');
+  await expect(page.locator('#tooltip')).toBeHidden();
 });
