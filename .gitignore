@@ -16,3 +16,10 @@ node_modules/
 playwright-report/
 test-results/
 app/database/*.backup
+
+# Local evaluation evidence and runtime (never publish article bodies/models).
+evaluation/.cache/
+evaluation/.runtime/
+evaluation/.deepeval/
+evaluation/.ipynb_checkpoints/
+evaluation/*.log

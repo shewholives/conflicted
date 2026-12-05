@@ -73,7 +73,11 @@ def save_trends(db, batch_id, data, ids=None):
 def validate_ready(db,batch_id):
     batch=db.execute('SELECT * FROM update_batches WHERE id=?',(batch_id,)).fetchone()
     metadata=json.loads(batch['metadata_json'])
-    for week in metadata['weeks'][-4:]:
+    # Require the recent window and validate every retained/backfilled news week.
+    stored_weeks={r[0] for r in db.execute('SELECT DISTINCT week FROM country_briefs WHERE batch_id=?',(batch_id,))}
+    if not stored_weeks <= set(metadata['weeks']):
+        raise ValueError('News week outside the dataset')
+    for week in sorted(set(metadata['weeks'][-4:]) | stored_weeks):
         top={r[0] for r in db.execute('SELECT s.country_id FROM weekly_stats s JOIN countries c ON c.id=s.country_id WHERE batch_id=? AND week=? AND fatalities IS NOT NULL ORDER BY fatalities DESC,c.name LIMIT 5',(batch_id,week))}
         briefs=db.execute('SELECT * FROM country_briefs WHERE batch_id=? AND week=?',(batch_id,week)).fetchall()
         if {b['country_id'] for b in briefs} != top:

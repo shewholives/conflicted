@@ -274,7 +274,7 @@
       const value = el("div", "", "tip-value");
       value.append(
         el("span", fmt(record[0]) + " fatalities", "tip-count"),
-        el("span", `· ${c.percent === null ? "NA" : percent(c)}`, "tip-change " + changeClass(c)),
+        el("span", `· ${c.percent === null ? c.reason : percent(c)}`, "tip-change " + changeClass(c)),
       );
       tip.append(value);
       const types = el("div", "", "type-breakdown");
@@ -314,7 +314,15 @@
   selector.className = "country-selector";
   selector.onchange = () => {
     if (selector.value === "") return hideTip();
-    const id = +selector.value, name = D.countries[id];
+    if (!$("news-panel").hidden) {
+      if (getRecord(+selector.value)) return openNews(+selector.value, null);
+      closeNews();
+    }
+    focusCountry(+selector.value);
+  };
+  function focusCountry(id, showPopup = true) {
+    selector.value = String(id);
+    const name = D.countries[id];
     const land = labelByName.get(name);
     const marker = D.markers.find(d => d.id === id);
     const anchor = land ? land.anchor : marker ? projection(marker.coordinates) : null;
@@ -332,7 +340,7 @@
       const point = svg.node().createSVGPoint();
       point.x = mapWidth / 2; point.y = mapHeight / 2;
       const screen = point.matrixTransform(svg.node().getScreenCTM());
-      tooltip({ clientX: screen.x, clientY: screen.y }, name, id, true);
+      if (showPopup) tooltip({ clientX: screen.x, clientY: screen.y }, name, id, true);
     }
     svg.interrupt();
     if (reducedMotion) {
@@ -341,8 +349,16 @@
     } else {
       svg.transition().duration(findDuration).call(zoom.transform, target).on("end", showFoundCountry);
     }
-  };
+  }
   $("country-select-wrap").append(selector);
+  const mobileMap = window.matchMedia("(max-width: 850px)");
+  function placeCountrySearch() {
+    const wrap = document.querySelector(".map-wrap"), search = $("country-select-wrap");
+    if (mobileMap.matches) wrap.before(search);
+    else wrap.prepend(search);
+  }
+  mobileMap.addEventListener("change", placeCountrySearch);
+  placeCountrySearch();
   bins.forEach((label, i) => {
     const item = el("div", "", "legend-bin"),
       swatch = el("i", "");
@@ -403,10 +419,10 @@
     syncSidebarLabels();
   }
   function openNews(id, trigger) {
+    focusCountry(id, false);
     const news = window.CONFLICTED_NEWS?.byWeek?.[D.weeks[index]] || window.CONFLICTED_NEWS;
     const name = D.countries[id];
-    const entry = index >= D.weeks.length - 4 && news?.week === D.weeks[index]
-      ? news.countries[name] : null;
+    const entry = news?.week === D.weeks[index] ? news.countries?.[name] : null;
     newsTrigger = trigger;
     hideTip();
     const panel = $("news-panel");
@@ -470,7 +486,7 @@
       panel.append(list, el("p", `Updated ${UI.fullDate(news.updated)} · News provides context, not verification of ACLED totals.`, "news-meta news-note"));
     } else {
       panel.append(el("h4", "Historical news", "news-list-title historical-title"));
-      panel.append(el("p", "News briefs and selected articles are available for the top five countries by fatalities in the latest four reporting weeks of 2026.", "news-summary"));
+      panel.append(el("p", "No news brief has been published for this country and week. Briefs and selected articles are added for the top five countries by fatalities as reporting weeks are processed.", "news-summary"));
       const search = el("a", "Search Google for news from this period ↗", "historical-search");
       search.href = UI.historicalNewsUrl(name, D.weeks[index]);
       search.target = "_blank";
@@ -652,6 +668,7 @@
     if (trendsActive) renderTrends();
   }
   function renderTrends() {
+    $("trend-tooltip").hidden = true;
     const panel=$("trends-panel"), result=window.ConflictedTrends.calculate(D,index);
     panel.replaceChildren();
     const titles={escalating:"Escalating",deescalating:"De-escalating",patterns:"Changing patterns",widening:"Widening geographic activity"};
@@ -679,11 +696,39 @@
           detail=entry.percent===null ? `Above a zero baseline · ${entry.recent.toFixed(1)} fatalities/week` : `${entry.percent>=0?'Above':'Below'} baseline · ${entry.recent.toFixed(1)} vs ${entry.baseline.toFixed(1)} fatalities/week`;
         }
         const content=el("span","","trend-country-content"), headline=el("span","","trend-country-headline");
-        headline.append(el("strong",entry.name),el("span",metric,"trend-metric"));
-        content.append(headline,el("span",detail,"trend-detail"));
+        const name=el("strong",entry.name), description=el("span",detail,"visually-hidden");
+        description.id=`trend-description-${key}-${rank}`;
+        button.setAttribute("aria-describedby",description.id);
+        const showDetail=()=>{
+          hideTip();
+          const box=name.getBoundingClientRect();
+          UI.floatingLabel($("trend-tooltip"),detail,box.left+box.width/2,box.top);
+        };
+        name.onpointerenter=showDetail;
+        name.onpointerleave=()=>{$("trend-tooltip").hidden=true;};
+        button.onfocus=showDetail;
+        button.onblur=()=>{$("trend-tooltip").hidden=true;};
+        button.onkeydown=(event)=>{if(event.key==='Escape') $("trend-tooltip").hidden=true;};
+        headline.append(name,el("span",metric,"trend-metric"));
+        content.append(headline,description);
         button.append(el("span",String(rank+1),"trend-rank"),content);
-        button.onclick=()=>{selector.value=String(entry.id);selector.dispatchEvent(new Event("change"));};
-        row.append(button);list.append(row);
+        button.onclick=()=>{$("trend-tooltip").hidden=true;selector.value=String(entry.id);selector.dispatchEvent(new Event("change"));};
+        row.className = "trend-row";
+        const info = el("button", "ⓘ", "trend-info");
+        info.type = "button";
+        info.setAttribute("aria-label", `${entry.name}: ${title} details`);
+        info.setAttribute("aria-expanded", "false");
+        const expanded = el("p", detail, "trend-expanded-detail");
+        expanded.id = `trend-expanded-${key}-${rank}`;
+        expanded.hidden = true;
+        info.setAttribute("aria-controls", expanded.id);
+        info.onclick = () => {
+          $("trend-tooltip").hidden = true;
+          expanded.hidden = !expanded.hidden;
+          info.setAttribute("aria-expanded", String(!expanded.hidden));
+          requestAnimationFrame(updateScrollHint);
+        };
+        row.append(button, info, expanded);list.append(row);
       });
       section.append(list);
       panel.append(section);
@@ -691,6 +736,7 @@
     requestAnimationFrame(updateScrollHint);
   }
   function switchOverview(showTrends) {
+    $("trend-tooltip").hidden=true;
     if ($("brief-content").hidden) setOverviewCollapsed(false);
     trendsActive=showTrends;
     $("show-overview").setAttribute("aria-pressed",String(!showTrends));
@@ -709,6 +755,7 @@
   }
   function setOverviewCollapsed(collapsed) {
     hideTip();
+    $("trend-tooltip").hidden = true;
     $("brief-content").hidden = collapsed;
     document
       .querySelector(".dashboard")
@@ -737,11 +784,16 @@
       focusOverviewControl();
     }
   });
+  function hideFloatingTips() {
+    hideTip();
+    $("trend-tooltip").hidden = true;
+    $("week-preview").hidden = true;
+  }
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") hideTip();
+    if (e.key === "Escape") hideFloatingTips();
   });
-  document.addEventListener("scroll", hideTip, {capture: true, passive: true});
-  window.addEventListener("resize", hideTip);
+  document.addEventListener("scroll", hideFloatingTips, {capture: true, passive: true});
+  window.addEventListener("resize", hideFloatingTips);
   $("brief-content").addEventListener("scroll", updateScrollHint, {passive: true});
   $("sidebar-scroll-hint").onclick = () => {
     const body = $("brief-content");

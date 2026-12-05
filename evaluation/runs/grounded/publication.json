@@ -1,0 +1,82 @@
+{
+  "published_at": "2026-12-05T15:19:06.662147+00:00",
+  "version": "revised",
+  "weeks": [
+    "2026-10-17",
+    "2026-10-24"
+  ],
+  "format_repairs": [
+    {
+      "country": "Yemen",
+      "week": "2026-10-17",
+      "original_summary_hash": "54bfe7d59b262b76a60d337a188c0929aab2cfb1fcf1439bc64a68cd2e5361f2",
+      "published_summary_hash": "c343fad85fcc5bbd25dc99fb6cef48ed00406e4f29e3ac6124dd203b1acfb013",
+      "change": "Removed the adjective presidential before palace to meet the 65-word maximum; facts and citations otherwise unchanged."
+    }
+  ],
+  "briefs": 10,
+  "articles": 48,
+  "database_sha256": "0991009dc9266fb83ed8dd53a4a704c706c48e85a98fda8bbccb4546a4295730",
+  "cases": [
+    {
+      "country": "Ethiopia",
+      "week": "2026-10-17",
+      "summary_hash": "9dfd341e2dd6d1768f29758c17fbdbfef50a0d1e1da444026ad11976d35b3778",
+      "evidence_hash": "587b8be7406934031d571e31dc4f0c2ad7cd8aa5bac736443a99908ea13a25f7"
+    },
+    {
+      "country": "Nigeria",
+      "week": "2026-10-17",
+      "summary_hash": "ea15b4859ddc67c1923fe886b11b3b6c645a0466eb20b41a94b2e09cade30ae2",
+      "evidence_hash": "c5041fde7b6ca43b6d0533f80ce7f4de778a5755b6ba76e06acb348bf5e823bc"
+    },
+    {
+      "country": "Sudan",
+      "week": "2026-10-17",
+      "summary_hash": "bd18cf70133dfa71ddeb32b9ea8e8310591f633d15178af69a2f669250df0dad",
+      "evidence_hash": "20b0884bded3be1456f8b9df732586930ccc66a4475fe15667a443ddc8c70919"
+    },
+    {
+      "country": "Ukraine",
+      "week": "2026-10-17",
+      "summary_hash": "8ae5609e177b8e4e5132f01afb86b7a76155d73bdc129cfec448c1d5b40f841c",
+      "evidence_hash": "51da31bee8376b993747a717618a871b09ab1a0ef3b49c74e7534fc319b21e49"
+    },
+    {
+      "country": "Yemen",
+      "week": "2026-10-17",
+      "summary_hash": "c343fad85fcc5bbd25dc99fb6cef48ed00406e4f29e3ac6124dd203b1acfb013",
+      "evidence_hash": "a238ded1a3e48cb8d8d99e58c976e548967401dd466879feec73c5a4c6d2d589"
+    },
+    {
+      "country": "Ethiopia",
+      "week": "2026-10-24",
+      "summary_hash": "c406fa8294bde5f154d99afc09965e8cf8c19b710736a0f6897cd0312883a912",
+      "evidence_hash": "9871eefcaa3883b1c1bc7169cc56bcafae4cc97408134cae42cf65788f000281"
+    },
+    {
+      "country": "Nigeria",
+      "week": "2026-10-24",
+      "summary_hash": "08d746418493fe33cde2f59174a2436b0d1c85789c0a648f0bdb219111347c7b",
+      "evidence_hash": "7cec7bf21bff617d0220b4120aea1a2003421c9e7247b40341909b7de07a0ed2"
+    },
+    {
+      "country": "Somalia",
+      "week": "2026-10-24",
+      "summary_hash": "c135fc82af57b237acb374b4da03e72eb3641af5fbc375714bbc345ecee8bd78",
+      "evidence_hash": "512fdb8d22370c383ce97d70b87b98439f6e2c1faa9e3595db656b239426fa98"
+    },
+    {
+      "country": "Ukraine",
+      "week": "2026-10-24",
+      "summary_hash": "7b7968738937ee158135f5663323044d6a5dd6950cb61837ddcaed8e316f69d0",
+      "evidence_hash": "f8f19e2ec6273f179ba9d9bd3482d9471610f5776b958b86123cdc90da27833a"
+    },
+    {
+      "country": "Yemen",
+      "week": "2026-10-24",
+      "summary_hash": "7e772608b7059da1cb1b74778be1ce627a5aec27d024926d5439ea229c82e2cc",
+      "evidence_hash": "74da6fc9c772a6204a645205a8a381a892d561be2d43afbbbd6b9ff2aad88c68"
+    }
+  ]
+}

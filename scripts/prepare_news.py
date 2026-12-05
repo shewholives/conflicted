@@ -30,13 +30,11 @@ def canonical(url):
 
 def research(item):
     country=d['countries'][int(item[0])]
-    cached=Path('/tmp')/f'conflicted-news-{week}-{country}.json'
+    cached=Path('/tmp')/f'conflicted-news-v2-{week}-{country}.json'
     if '--reuse' in sys.argv and cached.exists():
         payload=json.loads(cached.read_text())
     else:
-        response=client.responses.create(model='gpt-5-mini',tools=[{'type':'web_search'}],tool_choice='required',include=['web_search_call.action.sources'],input=f'''Research political violence in {country} for {week} through {end}, inclusive.
-    Find up to FIVE real independent news articles PUBLISHED within these dates about political violence in this country. Open the articles to verify publication dates and content. Prefer multiple publishers; deduplicate syndicated reports. Exclude unrelated diplomacy and opinion. Never invent articles, dates, URLs or events. If fewer than five exist, return fewer. If none can be verified, articles and summary must be empty.
-    Return ONLY a JSON object, no markdown, with keys articles (array of objects: title, publisher, date YYYY-MM-DD, url original https URL) and summary (array of objects: text, citations array of 1-based article numbers). Summary must contain 3 short sentences, at most 4, totaling 40-65 words. Use plain language, one main point per sentence, no repeated date range or repetitive details. Each summary object must contain exactly one sentence with 1-2 supporting article citations. Base it solely on retrieved reporting. No claim that news verifies ACLED totals. Dates must be article publication dates, not search crawl dates. Do not include articles outside the requested dates.''')
+        response=client.responses.create(model='gpt-5-mini',tools=[{'type':'web_search'}],tool_choice='required',include=['web_search_call.action.sources'],input=(ROOT/'scripts/news_prompt.txt').read_text().format(country=country,week=week,end=end))
         payload=response.model_dump()
         cached.write_text(json.dumps(payload,indent=2))
     raw=''.join(c.get('text','') for o in payload['output'] if o['type']=='message' for c in o['content']).strip()

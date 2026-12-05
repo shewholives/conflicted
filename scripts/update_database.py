@@ -74,7 +74,8 @@ def update(data_dir=None):
             db.execute("UPDATE update_batches SET status='generating_news' WHERE id=?",(bid,)); db.commit()
             news=dashboard(db)['news'] if previous else {'byWeek': {}}
             (stage/'assets/news.js').write_text('window.CONFLICTED_NEWS='+json.dumps(news)+';\n')
-            for w in data['weeks'][-4:]:
+            retained=set(news.get('byWeek',{})) & set(data['weeks'])
+            for w in sorted(set(data['weeks'][-4:]) | retained):
                 i=data['weeks'].index(w)
                 top={data['countries'][int(k)] for k,v in sorted(data['records'][i].items(),key=lambda kv:(-kv[1][0],data['countries'][int(kv[0])]))[:5]}
                 saved=news.get('byWeek',{}).get(w)

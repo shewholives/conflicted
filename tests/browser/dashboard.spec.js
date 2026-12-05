@@ -116,3 +116,145 @@ test('global trends follows timeline and highlights a listed country', async ({p
   await page.getByRole('button',{name:'Weekly Overview',exact:true}).click();
   await expect(page.locator('#overview-content')).toBeVisible();
 });
+
+test('trend details appear on country hover and keyboard focus', async ({page}) => {
+  await ready(page);
+  await page.getByRole('button', {name: 'Global Trends', exact: true}).click();
+  const row = page.locator('.trend-country').first();
+  await expect(row).toBeVisible();
+  await expect(page.locator('.trend-detail')).toHaveCount(0);
+  const description = await row.getAttribute('aria-describedby');
+  const detail = await page.locator(`#${description}`).textContent();
+  await row.locator('strong').hover();
+  await expect(page.locator('#trend-tooltip')).toHaveText(detail);
+  await expect(page.locator('#trend-tooltip')).toBeVisible();
+  await page.screenshot({path: 'test-results/trend-hover.png'});
+  await page.mouse.move(10, 10);
+  await expect(page.locator('#trend-tooltip')).toBeHidden();
+  await row.focus();
+  await expect(page.locator('#trend-tooltip')).toBeVisible();
+  await accessibility(page);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#trend-tooltip')).toBeHidden();
+});
+
+test('timeline previews week start dates before selection on desktop and mobile', async ({page}) => {
+  await ready(page);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({width, height: 900});
+    const slider = page.locator('#week-slider');
+    await slider.scrollIntoViewIfNeeded();
+    const selected = await page.locator('#week-date').inputValue();
+    const box = await slider.boundingBox();
+    const target = await page.evaluate(() => {
+      const weeks = window.ACLED_DATA.weeks;
+      const index = Math.round((weeks.length - 1) * 0.42);
+      return {index, total: weeks.length, date: weeks[index], label: window.ConflictedUI.fullDate(weeks[index])};
+    });
+    const x = box.x + 8 + (box.width - 16) * target.index / (target.total - 1);
+    await page.mouse.move(x, box.y + box.height / 2);
+    await expect(page.locator('#week-preview')).toHaveText(target.label);
+    await expect(page.locator('#week-preview')).toBeVisible();
+    await expect(page.locator('#week-date')).toHaveValue(selected);
+    await page.screenshot({path: `test-results/timeline-preview-${width}.png`});
+    await page.mouse.click(x, box.y + box.height / 2);
+    await expect(page.locator('#week-date')).toHaveValue(target.date);
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#week-preview')).toHaveText(await page.evaluate(() => window.ConflictedUI.fullDate(document.querySelector('#week-date').value)));
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#week-preview')).toBeHidden();
+    await page.mouse.move(x, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 8, box.y + box.height / 2, {steps: 4});
+    await page.mouse.up();
+    await expect(page.locator('#week-date')).toHaveValue(await page.evaluate(() => window.ACLED_DATA.weeks.at(-1)));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  }
+});
+
+test('map explains unavailable comparisons and news copy has no fixed window', async ({page}) => {
+  await ready(page);
+  const slider = page.locator('#week-slider');
+  await slider.focus();
+  await page.keyboard.press('Home');
+  const country = await page.evaluate(() => Object.keys(window.ACLED_DATA.records[0])[0]);
+  await page.getByRole('combobox', {name: 'Find a country or territory'}).selectOption(country);
+  await expect(page.locator('#tooltip')).toContainText('Records required in both weeks');
+  await expect(page.locator('#tooltip .tip-change')).not.toContainText('NA');
+  await page.keyboard.press('Escape');
+  await page.locator('#top-five button').first().click();
+  await expect(page.locator('#news-panel')).toContainText('as reporting weeks are processed');
+  await expect(page.locator('#news-panel')).not.toContainText(/(?:four|4) (?:reporting )?weeks/);
+  await page.getByRole('button', {name: 'Methodology & help'}).click();
+  await expect(page.getByRole('dialog')).toContainText('where briefs are available');
+});
+
+test('retained news weeks remain reachable through the timeline', async ({page}) => {
+  await ready(page);
+  const weeks = await page.evaluate(() => Object.keys(window.CONFLICTED_NEWS.byWeek).sort());
+  for (const week of weeks) {
+    await page.locator('#week-date').fill(week);
+    await page.locator('#week-date').press('Tab');
+    await expect(page.locator('#week-date')).toHaveValue(week);
+    await page.locator('#top-five button').first().click();
+    await expect(page.locator('#news-panel')).toContainText('News brief');
+    await expect(page.locator('#news-panel')).toContainText('Selected articles');
+    await expect(page.locator('#news-panel')).not.toContainText('No news brief has been published');
+    if (week === weeks[0]) await page.screenshot({path: 'test-results/backfilled-news.png'});
+    await page.getByRole('button', {name: '← Weekly overview'}).click();
+  }
+});
+
+test('touch trend explanations expand without changing the selected country', async ({browser}) => {
+  const context = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true});
+  const page = await context.newPage();
+  await ready(page);
+  await page.getByRole('button', {name: 'Global Trends', exact: true}).tap();
+  const info = page.locator('.trend-info').first();
+  await info.tap();
+  await expect(info).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.trend-expanded-detail').first()).toBeVisible();
+  await expect(page.locator('.country-selector')).toHaveValue('');
+  await accessibility(page);
+  await info.tap();
+  await expect(page.locator('.trend-expanded-detail').first()).toBeHidden();
+  await context.close();
+});
+
+test('country overview and map selection stay synchronized in both directions', async ({page}) => {
+  await ready(page);
+  const selector = page.locator('.country-selector');
+  await selector.selectOption({label: 'Democratic Republic of Congo'});
+  await page.locator('#top-five button').first().click();
+  await expect(page.locator('.news-country')).toHaveText('Ukraine');
+  await expect(selector.locator('option:checked')).toHaveText('Ukraine');
+  await expect(page.locator('#tooltip')).toBeHidden();
+  await selector.selectOption({label: 'Sudan'});
+  await expect(page.locator('.news-country')).toHaveText('Sudan');
+  await expect(page.locator('#tooltip')).toBeHidden();
+});
+
+test('mobile search clears map, legend stays compact, and help close remains reachable', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 700});
+  await ready(page);
+  const sizes = await page.evaluate(() => {
+    const rect = s => document.querySelector(s).getBoundingClientRect();
+    return {searchBottom: rect('.country-select-wrap').bottom, mapTop: rect('.map-wrap').top,
+      mapHeight: rect('.map-wrap').height, legendHeight: rect('#map-legend').height,
+      newsHeight: rect('.rank-button').height, sliderHeight: rect('#week-slider').height};
+  });
+  expect(sizes.searchBottom).toBeLessThanOrEqual(sizes.mapTop);
+  expect(sizes.legendHeight).toBeLessThan(sizes.mapHeight);
+  expect(sizes.newsHeight).toBeGreaterThanOrEqual(44);
+  expect(sizes.sliderHeight).toBeGreaterThanOrEqual(44);
+  await page.screenshot({path: 'test-results/mobile-fixed.png', fullPage: true});
+  await page.getByRole('button', {name: 'Methodology & help'}).click();
+  await page.locator('dialog').evaluate(e => e.scrollTop = e.scrollHeight);
+  const close = await page.locator('.dialog-close').boundingBox();
+  expect(close.y).toBeGreaterThanOrEqual(0);
+  expect(close.y + close.height).toBeLessThanOrEqual(700);
+  await page.screenshot({path: 'test-results/help-scrolled-fixed.png'});
+  await page.getByRole('button', {name: 'Close methodology'}).click();
+  await expect(page.locator('dialog')).toBeHidden();
+  await accessibility(page);
+});

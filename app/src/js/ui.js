@@ -55,6 +55,14 @@
     return node;
   }
 
+  function floatingLabel(node, text, x, y) {
+    node.textContent = text;
+    node.hidden = false;
+    const box = node.getBoundingClientRect();
+    node.style.left = `${Math.max(8, Math.min(x - box.width / 2, root.innerWidth - box.width - 8))}px`;
+    node.style.top = `${y >= box.height + 12 ? y - box.height - 10 : y + 20}px`;
+  }
+
   function createTimeline(
     weeks,
     { getIndex, setIndex, document: doc = root.document, clock = root },
@@ -63,6 +71,48 @@
       input = doc.getElementById("week-date"),
       play = doc.getElementById("play"),
       speed = doc.getElementById("speed");
+    const preview = doc.getElementById("week-preview");
+    function showPreview(index) {
+      if (!preview) return;
+      const box = slider.getBoundingClientRect();
+      const track = Math.max(1, box.width - 16);
+      floatingLabel(preview, fullDate(weeks[index]),
+        box.left + 8 + track * index / Math.max(1, weeks.length - 1), box.top);
+    }
+    let dragging = false;
+    function pointerIndex(event) {
+      const box = slider.getBoundingClientRect();
+      const fraction = Math.max(0, Math.min(1, (event.clientX - box.left - 8) / Math.max(1, box.width - 16)));
+      return Math.round(fraction * (weeks.length - 1));
+    }
+    function selectAtPointer(event) {
+      slider.value = pointerIndex(event);
+      slider.oninput();
+    }
+    // Use the same coordinate mapping for previews and selection. Native range
+    // rounding can otherwise differ by a week on a densely populated timeline.
+    slider.onpointerdown = (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      slider.focus({preventScroll: true});
+      slider.setPointerCapture(event.pointerId);
+      dragging = true;
+      selectAtPointer(event);
+    };
+    slider.onpointermove = (event) => {
+      if (dragging) selectAtPointer(event);
+      else showPreview(pointerIndex(event));
+    };
+    slider.onpointerup = (event) => {
+      if (!dragging) return;
+      selectAtPointer(event);
+      dragging = false;
+      slider.releasePointerCapture(event.pointerId);
+    };
+    slider.onlostpointercapture = slider.onpointercancel = () => { dragging = false; };
+    slider.onfocus = () => showPreview(getIndex());
+    slider.onpointerleave = slider.onblur = () => { if (preview) preview.hidden = true; };
+    slider.onkeydown = (event) => { if (event.key === "Escape" && preview) preview.hidden = true; };
     let timer = null;
     slider.max = weeks.length - 1;
     input.min = weeks[0];
@@ -101,6 +151,7 @@
     slider.oninput = () => {
       stop();
       move(+slider.value);
+      showPreview(getIndex());
     };
     doc.getElementById("previous").onclick = () => {
       stop();
@@ -149,6 +200,7 @@
     createTimeline,
     allowMapGesture,
     historicalNewsUrl,
+    floatingLabel,
     FATALITY_BINS: Object.freeze([
       "0",
       "1–9",

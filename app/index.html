@@ -215,8 +215,10 @@
       </div>
     </footer>
     <dialog id="methodology-dialog" aria-labelledby="methodology-title" class="info-dialog">
-      <form method="dialog"><button class="dialog-close" aria-label="Close methodology">Close ×</button></form>
-      <h2 id="methodology-title">Methodology &amp; help</h2>
+      <div class="dialog-header">
+        <h2 id="methodology-title">Methodology &amp; help</h2>
+        <form method="dialog"><button class="dialog-close" aria-label="Close methodology">Close ×</button></form>
+      </div>
       <h3>What is counted?</h3>
       <p>ACLED regional workbooks supply weekly reported fatalities and events. Weeks run Saturday–Friday. This dashboard includes battles, explosions/remote violence, violence against civilians, mob violence (riots), and excessive force against protesters (protests). Figures may be revised.</p>
       <h3>Reading the statistics</h3>
@@ -224,7 +226,7 @@
       <h3>Zero versus missing coverage</h3>
       <p>Zero means records exist with zero reported fatalities. Hatched areas and “No records / coverage unknown” mean the selected categories lack records; they do not establish an absence of violence. Historical coverage varies by region. Rankings include only locations with records.</p>
       <h3>News and AI</h3>
-      <p>AI news briefs summarize selected articles for the top five countries in each of the latest four reporting weeks. Articles provide context, not verification of ACLED totals. Summaries may contain errors; consult the linked reporting. Older weeks link to an external Google search, whose results are not verified by this app.</p>
+      <p>AI news briefs summarize selected articles for each reporting week's top five countries by fatalities, where briefs are available. Articles provide context, not verification of ACLED totals. Summaries may contain errors; consult the linked reporting. Weeks without a published brief link to an external Google search, whose results are not verified by this app.</p>
       <h3>Using the dashboard</h3>
       <p>Choose a date or use the timeline's arrow keys to change week. Play advances weekly; Pause stops it. Find a country uses a keyboard-accessible selector. Zoom with the +/− buttons or Ctrl/⌘ + scroll. Escape closes dialogs and map popups.</p>
       <h3>Global Trends</h3>
@@ -243,6 +245,8 @@
       <p><a href="https://acleddata.com/conflict-data/knowledge-base" target="_blank" rel="noopener noreferrer">ACLED methodology and coverage ↗</a></p>
     </dialog>
     <div id="tooltip" role="tooltip" hidden></div>
+    <div id="trend-tooltip" class="floating-label" role="tooltip" hidden></div>
+    <div id="week-preview" class="floating-label" role="tooltip" hidden></div>
     <noscript
       >This interactive monitor requires JavaScript.</noscript
     >
