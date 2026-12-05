@@ -2,7 +2,7 @@
   "name": "conflicted-checks",
   "private": true,
   "scripts": {
-    "test": "node tests/test_ui.js && node tests/test_metrics.js && node tests/test_news.js && node tests/test_assets.js",
+    "test": "node tests/test_ui.js && node tests/test_metrics.js && node tests/test_news.js && node tests/test_assets.js && node tests/test_trends.js",
     "test:browser": "playwright test"
   },
   "devDependencies": {

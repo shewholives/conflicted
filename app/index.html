@@ -16,6 +16,7 @@
     <script defer src="src/js/ui.js"></script>
     <script defer src="src/js/metrics.js"></script>
     <script defer src="src/js/display-metrics.js"></script>
+    <script defer src="src/js/trends.js"></script>
     <script defer src="src/js/help.js"></script>
     <script defer src="src/js/bootstrap.js"></script>
   </head>
@@ -156,6 +157,10 @@
               ‹
             </button>
           </div>
+          <nav class="overview-tabs" aria-label="Overview views">
+            <button id="show-overview" type="button" aria-pressed="true">Overview</button>
+            <button id="show-trends" type="button" aria-pressed="false">Global Trends</button>
+          </nav>
           <div id="brief-content" tabindex="0" role="region" aria-label="Scrollable weekly overview or country news">
             <div id="overview-content">
             <section
@@ -195,6 +200,7 @@
               <div id="regional-overview"></div>
             </section>
             </div>
+            <section id="trends-panel" aria-label="Global trends" hidden></section>
             <section id="news-panel" aria-label="Country overview" hidden></section>
           </div>
           <button id="sidebar-scroll-hint" type="button" aria-controls="brief-content" hidden>More below ↓</button>
@@ -221,6 +227,10 @@
       <p>AI news briefs summarize selected articles for the top five countries in each of the latest four reporting weeks. Articles provide context, not verification of ACLED totals. Summaries may contain errors; consult the linked reporting. Older weeks link to an external Google search, whose results are not verified by this app.</p>
       <h3>Using the dashboard</h3>
       <p>Choose a date or use the timeline's arrow keys to change week. Play advances weekly; Pause stops it. Find a country uses a keyboard-accessible selector. Zoom with the +/− buttons or Ctrl/⌘ + scroll. Escape closes dialogs and map popups.</p>
+      <h3>Global Trends</h3>
+      <p>These are descriptive screening rules, not statistically significant findings or forecasts. Escalating/de-escalating refers to reported fatalities: the four-week average must differ from the preceding 12-week average by at least 25% and 10 fatalities per week, with at least three recent weeks on the same side of the baseline. A zero baseline is labeled explicitly. Lists rank by absolute change in average weekly fatalities.</p>
+      <p>Changing patterns compares event counts, not fatalities: a type's share must shift by at least 15 percentage points, with at least 50 events in each period. Only the largest shift per country is shown. Widening geographic activity compares distinct first-level administrative areas with recorded events across two consecutive four-week windows, requiring at least two additional areas.</p>
+      <p>All required weeks must contain selected-category records; missing weeks are never filled with zero. This does not guarantee consistent reporting coverage. Administrative names are normalized for spacing, Unicode and letter case; boundary changes and renamed areas are not reconciled and can affect geographic signals. Wider recorded activity does not establish that a conflict spread. Early weeks and countries without enough records are excluded.</p>
       <h3>Data freshness</h3>
       <p>“Dataset updated” is the last successful publication, not the date of the events or the last scheduler check. The scheduled update runs Wednesdays at 08:30 Dubai time. Unchanged source files retain the existing publication date. A failed update leaves the previous complete dataset available.</p>
       <p><a href="https://acleddata.com/conflict-data/knowledge-base" target="_blank" rel="noopener noreferrer">ACLED methodology and coverage ↗</a></p>

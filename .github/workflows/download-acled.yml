@@ -46,6 +46,7 @@ jobs:
           node --check app/src/js/app.js
           node tests/test_metrics.js
           node tests/test_news.js
+          node tests/test_trends.js
           node tests/test_ui.js
           node tests/test_assets.js
       - name: Save complete source batch

@@ -95,3 +95,21 @@ test('map footer sits close to southern land and footer uses local time', async 
   expect(gap).toBeLessThan(30);
   await context.close();
 });
+test('global trends follows timeline and highlights a listed country', async ({page}) => {
+  await ready(page);
+  await page.getByRole('button',{name:'Global Trends',exact:true}).click();
+  await expect(page.locator('#trends-panel')).toBeVisible();
+  await expect(page.locator('#trends-panel h3')).toHaveCount(4);
+  await accessibility(page);
+  const entry=page.locator('.trend-country').first();
+  if(await entry.count()) {
+    const name=await entry.locator('strong').textContent();
+    await entry.click();
+    await expect(page.locator('#tooltip')).toContainText(name);
+    await page.keyboard.press('Escape');
+  }
+  await page.locator('#week-slider').focus();await page.keyboard.press('Home');
+  await expect(page.locator('#trends-panel')).toContainText('Insufficient data');
+  await page.getByRole('button',{name:'Overview',exact:true}).click();
+  await expect(page.locator('#overview-content')).toBeVisible();
+});

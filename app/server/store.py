@@ -24,7 +24,7 @@ def current(db):
     return db.execute("SELECT * FROM update_batches WHERE status='ready' ORDER BY id DESC LIMIT 1").fetchone()
 
 def save_snapshot(db, batch_id, data, regions, news):
-    metadata = {k:v for k,v in data.items() if k not in ('records','observed','sourceFiles')}
+    metadata = {k:v for k,v in data.items() if k not in ('records','observed','sourceFiles','trendRecords')}
     db.execute('UPDATE update_batches SET metadata_json=? WHERE id=?', (json.dumps(metadata),batch_id))
     ids = {}
     for name in data['countries']:
@@ -38,6 +38,7 @@ def save_snapshot(db, batch_id, data, regions, news):
             rows.append((batch_id, ids[data['countries'][ci]], week, record[0] if record else None,
                          record[1] if record else None, json.dumps(record[2]) if record else None, int(ci in observed)))
     db.executemany('INSERT INTO weekly_stats VALUES (?,?,?,?,?,?,?)',rows)
+    save_trends(db, batch_id, data, ids)
     by_week=news['byWeek'] if 'byWeek' in news else {news['week']:news}
     for week, bundle in by_week.items():
         if week not in data['weeks']:
@@ -51,6 +52,23 @@ def save_snapshot(db, batch_id, data, regions, news):
             for order,a in enumerate(entry['articles'],1):
                 db.execute('INSERT INTO news_articles(brief_id,headline,publisher,publication_date,url,display_order) VALUES (?,?,?,?,?,?)',
                            (brief,a['title'],a['publisher'],a['date'],a['url'],order))
+
+def save_trends(db, batch_id, data, ids=None):
+    if ids is None:
+        ids = {r['name']: r['id'] for r in db.execute('SELECT id,name FROM countries')}
+    for i, entries in enumerate(data.get('trendRecords', [])):
+        for ci, entry in entries.items():
+            country = ids[data['countries'][int(ci)]]; week = data['weeks'][i]
+            if sum(entry['events']) != data['records'][i][str(ci)][1]:
+                raise ValueError('Event-type counts do not reconcile')
+            provinces = entry['provinces']
+            if provinces is not None and sum(provinces.values()) != sum(entry['events']):
+                raise ValueError('Province counts do not reconcile')
+            db.execute('INSERT OR REPLACE INTO country_trend_stats VALUES (?,?,?,?,?)',
+                       (batch_id,country,week,json.dumps(entry['events']),int(provinces is not None)))
+            db.execute('DELETE FROM province_stats WHERE batch_id=? AND country_id=? AND week=?',(batch_id,country,week))
+            db.executemany('INSERT INTO province_stats VALUES (?,?,?,?,?)',
+                          [(batch_id,country,week,name,count) for name,count in (provinces or {}).items()])
 
 def validate_ready(db,batch_id):
     batch=db.execute('SELECT * FROM update_batches WHERE id=?',(batch_id,)).fetchone()
@@ -92,6 +110,14 @@ def dashboard(db):
             data['records'][i][str(ci)]=[row['fatalities'],row['events'],json.loads(row['event_breakdown_json'])]
     for observed in data['observed']: observed.sort()
     data['sourceFiles']=[{'file':r['filename'],'bytes':r['bytes'],'sha256':r['sha256']} for r in db.execute('SELECT * FROM source_files WHERE batch_id=? ORDER BY filename',(bid,))]
+    data['trendRecords']=[{} for _ in wi]
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='country_trend_stats'").fetchone():
+        for row in db.execute('SELECT * FROM country_trend_stats WHERE batch_id=?',(bid,)):
+            ci=str(index[lookup[row['country_id']]['name']])
+            data['trendRecords'][wi[row['week']]][ci]={'events':json.loads(row['event_counts_json']), 'provinces':{} if row['admin_complete'] else None}
+        for row in db.execute('SELECT * FROM province_stats WHERE batch_id=?',(bid,)):
+            ci=str(index[lookup[row['country_id']]['name']])
+            data['trendRecords'][wi[row['week']]][ci]['provinces'][row['province']]=row['events']
     regions={n:next(r['region'] for r in lookup.values() if r['name']==n) for n in data['countries']}
     by_week={}
     for b in db.execute('SELECT * FROM country_briefs WHERE batch_id=? ORDER BY week,id',(bid,)):

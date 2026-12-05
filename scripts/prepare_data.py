@@ -98,7 +98,9 @@ def build():
         else:
             raise ValueError(f'No usable map location for {name}')
         markers.append({'id':ids[name], 'name':name, 'coordinates':xy})
-    payload = {'types':TYPES, 'countries':names, 'weeks':weeks, 'records':records, 'observed':observed,
+    from trend_data import trend_records
+    trends = trend_records(selected, TYPES, ids, week_ids)
+    payload = {'trendRecords': trends, 'types':TYPES, 'countries':names, 'weeks':weeks, 'records':records, 'observed':observed,
         'maxFatalities':max(r[0] for week in records for r in week.values()),
         'sourceFiles':manifest, 'markers':markers,
         'geo':{'type':'FeatureCollection','features':features}}

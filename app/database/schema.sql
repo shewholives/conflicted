@@ -42,3 +42,15 @@ BEGIN
  OR EXISTS(SELECT 1 FROM source_files WHERE batch_id=NEW.id AND reporting_week!=NEW.reporting_week)
  THEN RAISE(ABORT,'Six matching regional files required') END;
 END;
+CREATE TABLE IF NOT EXISTS country_trend_stats (
+ batch_id INTEGER NOT NULL REFERENCES update_batches(id) ON DELETE CASCADE,
+ country_id INTEGER NOT NULL REFERENCES countries(id), week TEXT NOT NULL,
+ event_counts_json TEXT NOT NULL, admin_complete INTEGER NOT NULL CHECK(admin_complete IN (0,1)),
+ PRIMARY KEY(batch_id,country_id,week)
+);
+CREATE TABLE IF NOT EXISTS province_stats (
+ batch_id INTEGER NOT NULL REFERENCES update_batches(id) ON DELETE CASCADE,
+ country_id INTEGER NOT NULL REFERENCES countries(id), week TEXT NOT NULL,
+ province TEXT NOT NULL, events INTEGER NOT NULL CHECK(events>0),
+ PRIMARY KEY(batch_id,country_id,week,province)
+);

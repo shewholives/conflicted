@@ -21,6 +21,12 @@ def main():
         pass
     sources=[dict(r) for r in db.execute('SELECT * FROM source_files WHERE batch_id=?',(batch['id'],))]
     assert len(sources)==6
+    assert len(result['data']['trendRecords']) == len(result['data']['weeks'])
+    for i, entries in enumerate(result['data']['trendRecords']):
+        for ci, entry in entries.items():
+            assert sum(entry['events']) == result['data']['records'][i][ci][1]
+            if entry['provinces'] is not None:
+                assert sum(entry['provinces'].values()) == sum(entry['events'])
     db.close()
     with tempfile.TemporaryDirectory() as t:
         check=connect(Path(t)/'test.db')

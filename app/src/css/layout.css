@@ -795,3 +795,13 @@
 .conflicted-app .map-card { flex: 0 1 auto; }
 .conflicted-app .map-wrap { flex: 0 1 auto; width: 100%; }
 .conflicted-app #world-map { width: 100%; height: 100%; }
+.conflicted-app .overview-tabs { display: flex; gap: 8px; margin: 0 0 12px; }
+.conflicted-app .overview-tabs button { flex: 1; font: 12px var(--sans); padding: 8px; }
+.conflicted-app .overview-tabs [aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+.conflicted-app .trend-section { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 12px; }
+.conflicted-app .trend-section h3 { font: 20px/1.3 var(--serif); margin: 0 0 6px; }
+.conflicted-app .trend-list { list-style: none; padding: 0; margin: 0; }
+.conflicted-app .trend-country { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--border); padding: 10px 0; background: transparent; }
+.conflicted-app .trend-country strong { display: block; color: var(--link); font: 600 13px/1.5 var(--sans); }
+.conflicted-app .trend-country span { display: block; color: var(--muted); font: 12px/1.6 var(--sans); }
+.conflicted-app .trend-more { margin-top: 8px; color: var(--link); font: 12px var(--sans); }

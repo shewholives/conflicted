@@ -9,6 +9,6 @@ def build():
     out.mkdir()
     shutil.copy2(APP/'index.html',out/'index.html')
     shutil.copytree(APP/'src',out/'src')
-    shutil.copytree(APP/'assets',out/'assets',ignore=shutil.ignore_patterns('countries.geojson'))
+    shutil.copytree(APP/'assets',out/'assets',ignore=shutil.ignore_patterns('countries.geojson','data.js','regions.js','news.js'))
 
 if __name__=='__main__': build()

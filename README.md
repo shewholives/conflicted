@@ -1,7 +1,8 @@
 # Conflicted
 
 An interactive ACLED dashboard with weekly fatality statistics, a world map,
-and AI news briefs for each week's top five fatality countries.
+AI news briefs for each week's top five fatality countries, and calculated global trends.
+Trend rules and coverage limits are explained in the app’s Methodology & help.
 
 ## Structure
 

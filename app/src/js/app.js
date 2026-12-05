@@ -362,10 +362,10 @@
       render();
     },
   });
-  let newsTrigger = null, suppressRankTip = false;
+  let newsTrigger = null, suppressRankTip = false, trendsActive = false;
   function syncSidebarLabels() {
     const countryOpen = !$("news-panel").hidden;
-    const name = countryOpen ? "country overview" : "weekly overview";
+    const name = countryOpen ? "country overview" : trendsActive ? "global trends" : "weekly overview";
     document.querySelector(".intelligence").setAttribute("aria-label", name + " sidebar");
     $("brief-content").setAttribute("aria-label", "Scrollable " + name);
     const label = ($("brief-content").hidden ? "Expand " : "Collapse ") + name;
@@ -388,9 +388,10 @@
   function closeNews(restoreFocus = false) {
     const wasNewsOpen = !$("news-panel").hidden;
     $("news-panel").hidden = true;
-    $("overview-content").hidden = false;
+    $("overview-content").hidden = trendsActive;
+    $("trends-panel").hidden = !trendsActive;
     if (wasNewsOpen) $("brief-content").scrollTop = 0;
-    $("sidebar-title").textContent = "Weekly Overview";
+    $("sidebar-title").textContent = trendsActive ? "Global Trends" : "Weekly Overview";
     countries.classed("news-highlight", false);
     points.classed("news-highlight", false);
     if (restoreFocus && newsTrigger?.isConnected) {
@@ -478,6 +479,7 @@
       panel.append(search, el("p", "External search results are not verified by Conflicted. Dates may reflect page updates rather than events.", "news-meta"));
     }
     $("overview-content").hidden = true;
+    $("trends-panel").hidden = true;
     panel.hidden = false;
     $("brief-content").scrollTop = 0;
     $("sidebar-title").textContent = "Country Overview";
@@ -647,7 +649,52 @@
       return r ? color(r[0]) : themeColor("--map-missing-point");
     });
     renderSidebar(records, top);
+    if (trendsActive) renderTrends();
   }
+  function renderTrends() {
+    const panel=$("trends-panel"), result=window.ConflictedTrends.calculate(D,index);
+    panel.replaceChildren(el("p", `Four weeks ending ${weekLabel(D.weeks[index]).split(" – ")[1]}`, "news-meta"),
+      el("p", "Fatalities and patterns: preceding 12-week baseline. Geography: previous four weeks. Calculated from recorded data; coverage changes may affect results.", "news-meta"));
+    const titles={escalating:"Escalating",deescalating:"De-escalating",patterns:"Changing patterns",widening:"Widening geographic activity"};
+    for (const [key, title] of Object.entries(titles)) {
+      const entries=result.groups[key], section=el("section","","trend-section");
+      section.append(el("h3", `${title} · ${entries.length}`));
+      const eligible=result.eligible[key==='escalating'||key==='deescalating'?'fatalities':key];
+      section.append(el("p", `${eligible} countries with sufficient comparable records`, "news-meta"));
+      if (!entries.length) section.append(el("p",eligible ? "No countries meet this criterion." : "Insufficient data for this period.","news-meta"));
+      const list=el("ul","","trend-list");
+      entries.forEach((entry,i)=>{
+        const row=el("li",""), button=el("button","","trend-country");
+        let detail;
+        if(key==='patterns') detail=`${entry.type} share ${entry.points>=0?'increased':'decreased'} ${Math.abs(entry.points).toFixed(1)} percentage points`;
+        else if(key==='widening') detail=`${entry.recent} administrative areas, previously ${entry.previous}`;
+        else detail=entry.percent===null ? `Above a zero baseline · ${entry.recent.toFixed(1)} fatalities/week` : `${entry.percent>=0?'↑':'↓'} ${Math.abs(entry.percent).toFixed(1)}% ${entry.percent>=0?'above':'below'} baseline · ${entry.recent.toFixed(1)} vs ${entry.baseline.toFixed(1)} fatalities/week`;
+        button.append(el("strong",entry.name),el("span",detail));
+        button.onclick=()=>{selector.value=String(entry.id);selector.dispatchEvent(new Event("change"));};
+        row.append(button);row.hidden=i>=3;list.append(row);
+      });
+      section.append(list);
+      if(entries.length>3) {
+        const more=el("button",`Show all ${entries.length}`,"trend-more");
+        more.setAttribute("aria-expanded","false");
+        more.onclick=()=>{const expand=more.getAttribute("aria-expanded")==="false";[...list.children].forEach((r,i)=>r.hidden=!expand&&i>=3);more.setAttribute("aria-expanded",String(expand));more.textContent=expand?"Show fewer":`Show all ${entries.length}`;requestAnimationFrame(updateScrollHint);};
+        section.append(more);
+      }
+      panel.append(section);
+    }
+    requestAnimationFrame(updateScrollHint);
+  }
+  function switchOverview(showTrends) {
+    if ($("brief-content").hidden) setOverviewCollapsed(false);
+    trendsActive=showTrends;
+    $("show-overview").setAttribute("aria-pressed",String(!showTrends));
+    $("show-trends").setAttribute("aria-pressed",String(showTrends));
+    closeNews();
+    if(showTrends) renderTrends();
+    $("brief-content").scrollTop=0;
+  }
+  $("show-overview").onclick=()=>switchOverview(false);
+  $("show-trends").onclick=()=>switchOverview(true);
   const desktopOverview = window.matchMedia("(min-width: 851px)");
   function focusOverviewControl() {
     const collapsedOnDesktop = $("brief-content").hidden && desktopOverview.matches;
