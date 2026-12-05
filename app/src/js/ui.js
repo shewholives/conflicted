@@ -27,7 +27,7 @@
   }
   function percent(change) {
     return change.percent === null
-      ? "Not comparable"
+      ? "NA"
       : `${change.percent > 0 ? "↑ " : change.percent < 0 ? "↓ " : ""}${Math.abs(change.percent).toFixed(1)}%`;
   }
   function comparisonText(change) {
@@ -36,6 +36,10 @@
       : change.percent === null
         ? `${signed(change.delta)} fatalities · zero prior baseline`
         : `${percent(change)} · ${signed(change.delta)} fatalities vs prior week`;
+  }
+  // Page scrolling must not accidentally zoom the map. Pinch gestures emit Ctrl+wheel.
+  function allowMapGesture(event) {
+    return event.type === "wheel" ? event.ctrlKey || event.metaKey : !event.button;
   }
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -136,6 +140,7 @@
     comparisonText,
     element,
     createTimeline,
+    allowMapGesture,
     FATALITY_BINS: Object.freeze([
       "0",
       "1–9",

@@ -175,6 +175,7 @@
   }
   const zoom = d3
     .zoom()
+    .filter(UI.allowMapGesture)
     .scaleExtent([1, 8])
     .translateExtent([
       [-50, -50],
@@ -239,7 +240,7 @@
   function unknownText(id) {
     return id != null && D.observed[index].includes(id)
       ? "Other event types have records this week, but the selected political-violence categories do not. Their fatalities remain unknown."
-      : "No records / coverage unknown. Missing records do not confirm zero fatalities or an absence of violence.";
+      : "Missing records do not confirm zero fatalities or an absence of violence.";
   }
   function hideTip() {
     pinnedTip = false;
@@ -366,6 +367,9 @@
     const label = ($("brief-content").hidden ? "Expand " : "Collapse ") + name;
     $("sidebar-toggle").setAttribute("aria-label", label);
     $("sidebar-toggle").title = label;
+    const collapsed = $("brief-content").hidden;
+    $("sidebar-toggle").textContent = window.matchMedia("(min-width: 851px)").matches
+      ? (collapsed ? "›" : "‹") : (collapsed ? "⌄" : "⌃");
     $("overview-restore").setAttribute("aria-label", "Expand " + name);
     $("overview-restore").firstChild.textContent = countryOpen ? "Country Overview " : "Weekly Overview ";
     requestAnimationFrame(updateScrollHint);
@@ -418,7 +422,7 @@
     const shareStat = el("div", "", "news-share-stat");
     shareStat.append(
       el("span", "Weekly fatality share"),
-      el("strong", weeklyShare === null ? "N/A" : `${weeklyShare.toFixed(1)}%`),
+      el("strong", weeklyShare === null ? "NA" : `${weeklyShare.toFixed(1)}%`),
     );
     shareStat.querySelector("strong").classList.toggle("stat-unavailable", weeklyShare === null);
     stats.append(shareStat);
@@ -568,13 +572,13 @@
   function renderChangeKpi(host, change) {
     host.replaceChildren();
     if (change.delta === null) {
-      host.textContent = "—";
+      host.textContent = "NA";
       return;
     }
     host.append(
       el(
         "span",
-        change.percent === null ? "N/A" : percent(change),
+        change.percent === null ? "NA" : percent(change),
         "kpi-percent",
       ),
     );
@@ -654,13 +658,13 @@
     }
     $("sidebar-toggle").setAttribute("aria-expanded", String(!collapsed));
     $("overview-restore").setAttribute("aria-expanded", String(!collapsed));
-    $("sidebar-toggle").textContent = collapsed ? "›" : "‹";
     syncSidebarLabels();
     focusOverviewControl();
   }
   $("sidebar-toggle").onclick = () => setOverviewCollapsed(!$("brief-content").hidden);
   $("overview-restore").onclick = () => setOverviewCollapsed(false);
   desktopOverview.addEventListener("change", () => {
+    syncSidebarLabels();
     if (!$("brief-content").hidden) return;
     const active = document.activeElement;
     if (active === $("sidebar-toggle") || active === $("overview-restore")) {

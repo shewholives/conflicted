@@ -4,7 +4,7 @@ const UI = require("../app/src/js/ui.js"),
   DM = require("../app/src/js/display-metrics.js");
 assert.match(UI.weekLabel("1996-12-28"), /3 Jan 1997$/);
 assert.equal(UI.signed(-12), "−12");
-assert.equal(UI.percent({ percent: null }), "Not comparable");
+assert.equal(UI.percent({ percent: null }), "NA");
 assert.equal(UI.percent({ percent: -100 }), "↓ 100.0%");
 assert.equal(DM.affectedChange({ 0: [10], 1: [100] }, { 0: [0] }).delta, 1);
 assert.equal(DM.affectedChange({ 0: [0] }, { 0: [5] }).delta, -1);
@@ -101,3 +101,9 @@ assert.equal(tick, null);
 console.log(
   "PASS: shared date formatting, matched affected counts, shares, playback boundaries, stepping, date jumps, invalid input and hidden-tab pause.",
 );
+
+assert.equal(UI.allowMapGesture({type: "wheel", ctrlKey: false, metaKey: false}), false);
+assert.equal(UI.allowMapGesture({type: "wheel", ctrlKey: true, metaKey: false}), true);
+assert.equal(UI.allowMapGesture({type: "wheel", ctrlKey: false, metaKey: true}), true);
+assert.equal(UI.allowMapGesture({type: "mousedown", button: 0}), true);
+assert.equal(UI.allowMapGesture({type: "mousedown", button: 2}), false);
