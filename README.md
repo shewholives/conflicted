@@ -8,6 +8,8 @@ Methods and coverage limits are explained in the app’s Methodology & help.
 
 **Author:** Aisha Alhemeiri
 
+**Live app:** [https://conflicted.vercel.app/](https://conflicted.vercel.app/)
+
 ## Structure
 
 - `app/`: frontend (`src/`), API, SQLite database, and Vercel configuration
