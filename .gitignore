@@ -7,6 +7,7 @@ app/database/*.pending
 app/database/last-failed.db
 .vercel/
 .env*
+!.env.example
 ~$*.xlsx
 app/assets/data.js
 app/assets/regions.js
