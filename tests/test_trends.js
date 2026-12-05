@@ -28,3 +28,8 @@ assert.equal(calculate(d,15).groups.widening[0].percent,200);
 d.trendRecords.slice(8,12).forEach(w=>w[0].provinces={});
 assert.equal(calculate(d,15).groups.widening[0].percent,null);
 console.log('PASS: relative event-share and geographic percentages, including zero baselines.');
+const ranked={countries:['A','B','C','D'],types:['Battles'],records:Array.from({length:16},(_,i)=>Object.fromEntries((i<12?[100,20,0,40]:[150,40,100,80]).map((n,id)=>[id,[n,100,[]]])))};
+assert.deepEqual(calculate(ranked,15).groups.escalating.map(r=>r.name),['D','B','A','C']);
+ranked.records=Array.from({length:16},(_,i)=>Object.fromEntries((i<12?[100,40,20,40]:[50,10,10,20]).map((n,id)=>[id,[n,100,[]]])));
+assert.deepEqual(calculate(ranked,15).groups.deescalating.map(r=>r.name),['B','A','D','C']);
+console.log('PASS: percentage ranking, largest decreases first, absolute-change ties and NA last.');

@@ -39,7 +39,12 @@
         }
       }
     });
-    Object.values(groups).forEach(rows=>rows.sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,'en')));
+    Object.values(groups).forEach(rows=>rows.sort((a,b)=>{
+      if(a.percent===null && b.percent!==null) return 1;
+      if(b.percent===null && a.percent!==null) return -1;
+      const difference=Math.abs(b.percent ?? 0)-Math.abs(a.percent ?? 0);
+      return (Math.abs(difference)>1e-9?difference:0)||b.score-a.score||a.name.localeCompare(b.name,'en');
+    }));
     return {groups,eligible};
   }
   const api={RULES,calculate};root.ConflictedTrends=api;
