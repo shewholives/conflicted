@@ -669,11 +669,11 @@
         const row=el("li",""), button=el("button","","trend-country");
         let metric, detail;
         if(key==='patterns') {
-          metric=`${entry.points>=0?'↑':'↓'} ${Math.abs(entry.points).toFixed(1)} pp`;
-          detail=`${entry.type} share ${entry.points>=0?'increased':'decreased'} by ${Math.abs(entry.points).toFixed(1)} percentage points`;
+          metric=entry.percent===null ? 'NA' : `${entry.percent>=0?'↑':'↓'} ${Math.abs(entry.percent).toFixed(1)}%`;
+          detail=`${entry.type} share: ${entry.recentShare.toFixed(1)}%, previously ${entry.baselineShare.toFixed(1)}%${entry.percent===null?' · Zero baseline':''}`;
         } else if(key==='widening') {
-          metric=`+${entry.recent-entry.previous} areas`;
-          detail=`${entry.recent} administrative areas, previously ${entry.previous}`;
+          metric=entry.percent===null ? 'NA' : `↑ ${entry.percent.toFixed(1)}%`;
+          detail=`${entry.recent} administrative areas, previously ${entry.previous}${entry.percent===null?' · Zero baseline':''}`;
         } else {
           metric=entry.percent===null ? 'NA' : `${entry.percent>=0?'↑':'↓'} ${Math.abs(entry.percent).toFixed(1)}%`;
           detail=entry.percent===null ? `Above a zero baseline · ${entry.recent.toFixed(1)} fatalities/week` : `${entry.percent>=0?'Above':'Below'} baseline · ${entry.recent.toFixed(1)} vs ${entry.baseline.toFixed(1)} fatalities/week`;

@@ -24,7 +24,7 @@
           const b=before.reduce((a,b)=>a+b,0), a=after.reduce((a,b)=>a+b,0);
           if (b>=RULES.minEvents && a>=RULES.minEvents) {
             eligible.patterns++;
-            const shifts=after.map((n,t)=>({type:data.types[t],points:100*(n/a-before[t]/b)})).sort((a,b)=>Math.abs(b.points)-Math.abs(a.points)||a.type.localeCompare(b.type));
+            const shifts=after.map((n,t)=>({type:data.types[t],points:100*(n/a-before[t]/b),baselineShare:100*before[t]/b,recentShare:100*n/a,percent:before[t]>0?100*((n/a)/(before[t]/b)-1):null})).sort((a,b)=>{const difference=Math.abs(b.points)-Math.abs(a.points);return Math.abs(difference)>1e-9?difference:a.type.localeCompare(b.type);});
             if (Math.abs(shifts[0].points)>=RULES.sharePoints) groups.patterns.push({id,name,...shifts[0],score:Math.abs(shifts[0].points)});
           }
         }
@@ -35,7 +35,7 @@
           eligible.widening++;
           const count=rows=>new Set(rows.flatMap(r=>Object.keys(r.provinces))).size;
           const previous=count(rows.slice(0,4)), recent=count(rows.slice(4));
-          if(recent-previous>=RULES.provinces) groups.widening.push({id,name,recent,previous,score:recent-previous});
+          if(recent-previous>=RULES.provinces) groups.widening.push({id,name,recent,previous,percent:previous>0?100*(recent-previous)/previous:null,score:recent-previous});
         }
       }
     });

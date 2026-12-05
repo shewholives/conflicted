@@ -16,3 +16,15 @@ d=data();d.trendRecords[14]={};assert.equal(calculate(d,15).eligible.widening,0)
 assert.equal(calculate(data(),6).eligible.widening,0);assert.equal(calculate(data(),14).eligible.fatalities,0);
 d=data();d.trendRecords.forEach(w=>w[0].events=[1,0]);assert.equal(calculate(d,15).eligible.patterns,0);
 console.log('PASS: trend windows, sustained thresholds, zero baseline, missing coverage, event shares and province unions.');
+d=data();
+d.trendRecords.forEach((w,i)=>w[0].events=i<12?[20,80]:[40,60]);
+let pattern=calculate(d,15).groups.patterns[0];
+assert.equal(pattern.type,'Battles');
+assert.equal(pattern.baselineShare,20);assert.equal(pattern.recentShare,40);assert.equal(pattern.percent,100);
+d.trendRecords.forEach((w,i)=>w[0].events=i<12?[0,100]:[20,80]);
+assert.equal(calculate(d,15).groups.patterns[0].percent,null);
+d=data();
+assert.equal(calculate(d,15).groups.widening[0].percent,200);
+d.trendRecords.slice(8,12).forEach(w=>w[0].provinces={});
+assert.equal(calculate(d,15).groups.widening[0].percent,null);
+console.log('PASS: relative event-share and geographic percentages, including zero baselines.');
