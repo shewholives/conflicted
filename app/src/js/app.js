@@ -382,9 +382,10 @@
     hint.dataset.atEnd = String(atEnd);
   }
   function closeNews(restoreFocus = false) {
+    const wasNewsOpen = !$("news-panel").hidden;
     $("news-panel").hidden = true;
     $("overview-content").hidden = false;
-    $("brief-content").scrollTop = 0;
+    if (wasNewsOpen) $("brief-content").scrollTop = 0;
     $("sidebar-title").textContent = "Weekly Overview";
     countries.classed("news-highlight", false);
     points.classed("news-highlight", false);

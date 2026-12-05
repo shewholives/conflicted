@@ -739,7 +739,6 @@
 .conflicted-app .news-event-stats .type-breakdown b { font-size: 12px; flex-shrink: 0; }
 .conflicted-app .news-stats { margin-top: 10px; }
 .conflicted-app .news-stats > div { min-height: 76px; padding: 8px 10px; }
-.conflicted-app .news-availability { margin: 8px 0 0; font: 11px/1.5 var(--sans); color: var(--muted); }
 @media (min-width: 851px) {
   .conflicted-app #brief-content { padding-right: 8px; }
 }
