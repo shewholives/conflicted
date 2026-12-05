@@ -96,7 +96,13 @@ def update(data_dir=None):
             print(f'Published SQLite batch {bid}: {week}')
             return True
         except Exception:
-            db.rollback()
+            # Publication can fail after the candidate connection has closed.
+            # Reopen it so cleanup preserves the original error and failure artifact.
+            try:
+                db.rollback()
+            except sqlite3.ProgrammingError:
+                db=connect(candidate)
+                db.rollback()
             db.execute("UPDATE update_batches SET status='failed' WHERE id=?",(bid,)); db.commit(); db.close()
             failure=APP/'database/last-failed.db'
             shutil.copyfile(candidate,failure)

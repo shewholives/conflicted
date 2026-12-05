@@ -38,7 +38,7 @@ def save_snapshot(db, batch_id, data, regions, news):
             rows.append((batch_id, ids[data['countries'][ci]], week, record[0] if record else None,
                          record[1] if record else None, json.dumps(record[2]) if record else None, int(ci in observed)))
     db.executemany('INSERT INTO weekly_stats VALUES (?,?,?,?,?,?,?)',rows)
-    by_week=news.get('byWeek', {news['week']:news})
+    by_week=news['byWeek'] if 'byWeek' in news else {news['week']:news}
     for week, bundle in by_week.items():
         if week not in data['weeks']:
             continue

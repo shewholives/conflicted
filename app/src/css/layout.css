@@ -190,7 +190,7 @@
 .conflicted-app .kpi-percent {
   display: block;
 }
-.conflicted-app .intelligence .kpi:not(:first-child) {
+.conflicted-app .intelligence .kpi:nth-child(n + 3) {
   border-top: 1px solid var(--border);
 }
 .conflicted-app .intelligence .kpi.kpi-wide {
@@ -715,4 +715,17 @@
 @media (min-width: 851px) {
   .conflicted-app .legend { overflow-y: auto; overscroll-behavior: contain; }
   .conflicted-app .legend-header .eyebrow { letter-spacing: 0.7px; line-height: 1.6; }
+}
+
+/* Preserve a usable map on short windows and with browser text zoom. */
+@media (min-width: 851px) and (max-height: 600px) {
+  .conflicted-app main { height: 720px; }
+}
+@media (min-width: 851px) and (max-width: 1150px) {
+  .conflicted-app .legend .unknown-key span { white-space: normal; overflow-wrap: anywhere; }
+}
+.conflicted-app .date-label { white-space: nowrap; }
+@media (max-width: 850px) {
+  /* A multi-row legend must not cover the southern half of the map. */
+  .conflicted-app .legend { position: relative; }
 }

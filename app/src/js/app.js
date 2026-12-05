@@ -553,7 +553,7 @@
       bar.append(fill);
       row.append(heading, bar);
       row.title = g.observed
-        ? `${g.observed} locations with records`
+        ? `${g.observed} ${g.observed === 1 ? "location" : "locations"} with records`
         : "No selected-type records / coverage unknown";
       host.append(row);
     });

@@ -15,7 +15,7 @@ ORIGINAL_ROOT=pipeline.ROOT
 
 def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def exercise(fail_news):
+def exercise(fail_news=False, fail_publish=False):
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp); app=root/'app'; inputs=root/'inputs'
         shutil.copytree(ORIGINAL_APP,app,ignore=shutil.ignore_patterns('public','__pycache__'))
@@ -38,16 +38,22 @@ def exercise(fail_news):
                 (script.parents[1]/'app/assets/data.js').write_text('window.ACLED_DATA='+json.dumps(data)+';')
             if script.name=='prepare_news.py' and fail_news:
                 raise RuntimeError('Simulated AI outage')
-        with patch.object(pipeline,'APP',app), patch.object(pipeline,'ROOT',root), patch.object(pipeline.subprocess,'run',side_effect=fake_process):
+        original_replace=pipeline.os.replace
+        def publish(*args):
+            if fail_publish: raise OSError('Simulated publication failure')
+            return original_replace(*args)
+        with patch.object(pipeline,'APP',app), patch.object(pipeline,'ROOT',root), patch.object(pipeline.subprocess,'run',side_effect=fake_process), patch.object(pipeline.os,'replace',side_effect=publish):
             try:
                 changed=pipeline.update(inputs)
-                assert not fail_news and changed
-            except RuntimeError:
-                assert fail_news
+                assert not (fail_news or fail_publish) and changed
+            except (RuntimeError, OSError) as error:
+                assert fail_news or fail_publish
+                assert str(error) == ('Simulated AI outage' if fail_news else 'Simulated publication failure')
+                assert (app/'database/last-failed.db').exists()
             assert calls[:3]==['prepare_data.py','prepare_regions.py','verify_data.py']
             assert calls[3:]==['prepare_news.py'], calls
-            assert (digest(app/'database/conflicted.db')==original_hash)==fail_news
-            if not fail_news:
+            assert (digest(app/'database/conflicted.db')==original_hash)==(fail_news or fail_publish)
+            if not (fail_news or fail_publish):
                 calls.clear()
                 assert pipeline.update(inputs) is False
                 assert not calls, 'Unchanged inputs must not trigger calculations or AI'
@@ -62,4 +68,5 @@ def exercise(fail_news):
 
 exercise(False)
 exercise(True)
+exercise(fail_publish=True)
 print('PASS: six-file barrier, processing-before-AI, changed-source refresh, unchanged skip, AI-failure rollback.')

@@ -32,7 +32,7 @@ def main():
             pass
         for r in sources:
             check.execute('INSERT INTO source_files(batch_id,region,filename,sha256,bytes,reporting_week) VALUES (?,?,?,?,?,?)',(bid,r['region'],r['filename'],r['sha256'],r['bytes'],r['reporting_week']))
-        save_snapshot(check,bid,result['data'],result['regions'],result['news'])
+        save_snapshot(check,bid,result['data'],result['regions'],{'byWeek':result['news']['byWeek']})
         validate_ready(check,bid)
         check.execute("UPDATE update_batches SET status='ready' WHERE id=?",(bid,)); check.commit()
         assert dashboard(check)==result
