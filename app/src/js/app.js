@@ -665,13 +665,23 @@
       const eligible=result.eligible[key==='escalating'||key==='deescalating'?'fatalities':key];
       if (!entries.length) section.append(el("p",eligible ? "No countries meet this criterion." : "Insufficient data for this period.","news-meta"));
       const list=el("ul","","trend-list");
-      entries.slice(0,3).forEach(entry=>{
+      entries.slice(0,3).forEach((entry, rank)=>{
         const row=el("li",""), button=el("button","","trend-country");
-        let detail;
-        if(key==='patterns') detail=`${entry.type} share ${entry.points>=0?'increased':'decreased'} ${Math.abs(entry.points).toFixed(1)} percentage points`;
-        else if(key==='widening') detail=`${entry.recent} administrative areas, previously ${entry.previous}`;
-        else detail=entry.percent===null ? `Above a zero baseline · ${entry.recent.toFixed(1)} fatalities/week` : `${entry.percent>=0?'↑':'↓'} ${Math.abs(entry.percent).toFixed(1)}% ${entry.percent>=0?'above':'below'} baseline · ${entry.recent.toFixed(1)} vs ${entry.baseline.toFixed(1)} fatalities/week`;
-        button.append(el("strong",entry.name),el("span",detail));
+        let metric, detail;
+        if(key==='patterns') {
+          metric=`${entry.points>=0?'↑':'↓'} ${Math.abs(entry.points).toFixed(1)} pp`;
+          detail=`${entry.type} share ${entry.points>=0?'increased':'decreased'} by ${Math.abs(entry.points).toFixed(1)} percentage points`;
+        } else if(key==='widening') {
+          metric=`+${entry.recent-entry.previous} areas`;
+          detail=`${entry.recent} administrative areas, previously ${entry.previous}`;
+        } else {
+          metric=entry.percent===null ? 'NA' : `${entry.percent>=0?'↑':'↓'} ${Math.abs(entry.percent).toFixed(1)}%`;
+          detail=entry.percent===null ? `Above a zero baseline · ${entry.recent.toFixed(1)} fatalities/week` : `${entry.percent>=0?'Above':'Below'} baseline · ${entry.recent.toFixed(1)} vs ${entry.baseline.toFixed(1)} fatalities/week`;
+        }
+        const content=el("span","","trend-country-content"), headline=el("span","","trend-country-headline");
+        headline.append(el("strong",entry.name),el("span",metric,"trend-metric"));
+        content.append(headline,el("span",detail,"trend-detail"));
+        button.append(el("span",String(rank+1),"trend-rank"),content);
         button.onclick=()=>{selector.value=String(entry.id);selector.dispatchEvent(new Event("change"));};
         row.append(button);list.append(row);
       });
