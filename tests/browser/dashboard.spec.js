@@ -1,0 +1,89 @@
+const {test, expect} = require('@playwright/test');
+const AxeBuilder = require('@axe-core/playwright').default;
+async function ready(page) {
+  await page.goto('/');
+  await expect(page.locator('#overview')).toHaveAttribute('aria-busy', 'false');
+}
+async function accessibility(page) {
+  const result = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(result.violations).toEqual([]);
+}
+test('week navigation, playback, country search, news and historical coverage', async ({page}) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await ready(page);
+  await expect(page.locator('#data-freshness')).toContainText('Dataset updated:');
+  await page.locator('#top-five button').first().click();
+  await expect(page.locator('#news-panel')).toContainText('News brief');
+  await page.getByRole('button', {name: '← Weekly overview'}).click();
+  await page.locator('#week-slider').focus();
+  await page.keyboard.press('Home');
+  await expect(page.locator('#previous')).toBeDisabled();
+  await page.locator('#top-five button').first().click();
+  await expect(page.locator('#news-panel')).toContainText('Historical news');
+  await expect(page.locator('.historical-search')).toHaveAttribute('href', /google.com\/search\?q=/);
+  await expect(page.locator('.historical-search')).toHaveAttribute('target', '_blank');
+  await page.getByRole('button', {name: '← Weekly overview'}).click();
+  await page.locator('#next').click();
+  const week = await page.locator('#week-title').textContent();
+  await page.locator('#play').click();
+  await expect(page.locator('#week-title')).not.toHaveText(week);
+  await page.locator('#play').click();
+  const paused = await page.locator('#week-title').textContent();
+  await page.waitForTimeout(1600);
+  await expect(page.locator('#week-title')).toHaveText(paused);
+  await page.getByRole('combobox', {name: 'Find a country or territory'}).selectOption({label: 'Sudan'});
+  await expect(page.locator('#tooltip')).toContainText('Sudan');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#tooltip')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+test('loading failure, invalid response and retry recover', async ({page}) => {
+  await page.route('**/api/dashboard', route => route.fulfill({status: 503, body: '{}'}));
+  await page.goto('/');
+  await expect(page.getByRole('heading', {name: 'Unable to load dashboard'})).toBeVisible();
+  await expect(page.locator('#overview')).toBeHidden();
+  await page.unroute('**/api/dashboard');
+  await page.route('**/api/dashboard', route => route.fulfill({contentType: 'application/json', body: '{}'}));
+  await page.getByRole('button', {name: 'Retry loading data'}).click();
+  await expect(page.getByRole('button', {name: 'Retry loading data'})).toBeVisible();
+  await page.unroute('**/api/dashboard');
+  await page.getByRole('button', {name: 'Retry loading data'}).click();
+  await expect(page.locator('#overview')).toHaveAttribute('aria-busy', 'false');
+  await expect(page.locator('.country-selector')).toHaveCount(1);
+});
+test('keyboard dialogs, complete text alternative and accessibility', async ({page}) => {
+  await ready(page);
+  await accessibility(page);
+  await page.getByRole('button', {name: 'Methodology & help'}).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', {name: 'Methodology & help'})).toBeVisible();
+  await accessibility(page);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', {name: 'Methodology & help'})).toBeFocused();
+  await page.getByRole('button', {name: 'Country data table', exact: true}).click();
+  await expect(page.locator('#country-data-rows tr')).toHaveCount(await page.evaluate(() => ACLED_DATA.countries.length));
+  await expect(page.locator('#country-data-rows')).toContainText('No records / coverage unknown');
+  await accessibility(page);
+  await page.keyboard.press('Escape');
+  await page.locator('#top-five button').first().click();
+  await accessibility(page);
+});
+test('narrow layout does not overflow and supports country overview', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await ready(page);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  await page.locator('#top-five button').first().click();
+  await expect(page.locator('#news-panel')).toBeVisible();
+  await accessibility(page);
+});
+test('loading status and timeout provide an accessible retry', async ({page}) => {
+  await page.clock.install();
+  await page.route('**/api/dashboard', () => {});
+  await page.goto('/');
+  await expect(page.getByRole('heading', {name: 'Loading dashboard'})).toBeVisible();
+  await expect(page.locator('#overview')).toBeHidden();
+  await page.clock.fastForward(21000);
+  await expect(page.getByRole('button', {name: 'Retry loading data'})).toBeVisible();
+  await accessibility(page);
+});

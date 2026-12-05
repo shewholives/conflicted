@@ -99,4 +99,5 @@ def dashboard(db):
         articles=[{'title':a['headline'],'publisher':a['publisher'],'date':a['publication_date'],'url':a['url']} for a in db.execute('SELECT * FROM news_articles WHERE brief_id=? ORDER BY display_order',(b['id'],))]
         bundle['countries'][lookup[b['country_id']]['name']]={'summary':json.loads(b['summary_sources_json']),'articles':articles}
     news={**by_week[max(by_week)],'byWeek':by_week} if by_week else {}
-    return {'data':data,'regions':regions,'news':news}
+    return {'data':data,'regions':regions,'news':news,
+            'freshness': {'reportingWeek': batch['reporting_week'], 'publishedAt': batch['published_at']}}

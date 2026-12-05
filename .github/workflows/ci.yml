@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked dependencies
+        run: |
+          python -m pip install uv
+          uv sync --frozen
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Check data and pipeline without external APIs
+        run: |
+          .venv/bin/python tests/test_database.py
+          .venv/bin/python tests/test_pipeline.py
+          .venv/bin/python tests/test_recovery.py
+          npm test
+          node --check app/src/js/app.js
+          node --check app/src/js/bootstrap.js
+          node --check app/src/js/help.js
+          python app/build.py
+      - name: Browser and accessibility checks
+        run: npm run test:browser
+      - name: Save browser failure reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-failure-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

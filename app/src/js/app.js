@@ -634,6 +634,8 @@
       value.classList.toggle("stat-unavailable", /^(—|NA|N\/A)$/.test(value.textContent.trim()));
     });
     timeline.update();
+    window.CONFLICTED_CURRENT_WEEK = index;
+    document.dispatchEvent(new Event("conflicted:weekchange"));
     countries.attr("fill", (d) => {
       const r = getRecord(d.properties.id);
       return r ? color(r[0]) : "url(#no-data)";
@@ -695,4 +697,5 @@
     [$("brief-content"), $("overview-content"), $("news-panel")].forEach(node => sidebarObserver.observe(node));
   }
   render();
+  window.CONFLICTED_READY = true;
 })();

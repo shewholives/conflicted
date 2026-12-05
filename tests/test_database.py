@@ -34,7 +34,7 @@ def main():
             check.execute('INSERT INTO source_files(batch_id,region,filename,sha256,bytes,reporting_week) VALUES (?,?,?,?,?,?)',(bid,r['region'],r['filename'],r['sha256'],r['bytes'],r['reporting_week']))
         save_snapshot(check,bid,result['data'],result['regions'],{'byWeek':result['news']['byWeek']})
         validate_ready(check,bid)
-        check.execute("UPDATE update_batches SET status='ready' WHERE id=?",(bid,)); check.commit()
+        check.execute("UPDATE update_batches SET status='ready',published_at=? WHERE id=?",(batch["published_at"],bid)); check.commit()
         assert dashboard(check)==result
         # An incomplete newer batch must never replace the published snapshot.
         check.execute("INSERT INTO update_batches(reporting_week,fingerprint,status) VALUES ('2099-01-01','pending','generating_news')")

@@ -35,3 +35,16 @@ and a SQLite update. Failed batches leave the previous version intact.
 
 Never commit `.env` or credentials. News generation uses the paid OpenAI API.
 ACLED source terms apply; reported fatalities and AI summaries require care.
+
+## Checks and recovery
+
+CI runs on pushes to `main` and pull requests; checks use the committed dataset
+and mocked pipeline calls, with no paid API requests. Run `npm ci && npm test`,
+then `npx playwright install chromium && npm run test:browser` for browser and
+accessibility checks. Python checks use `.venv/bin/python tests/test_database.py`,
+`tests/test_pipeline.py`, and `tests/test_recovery.py`.
+
+The app includes publication freshness, retryable loading, methodology help,
+and a keyboard-accessible country data table. See [database recovery](docs/recovery.md)
+for validated rollback and backups. To enforce CI before merging, configure a
+GitHub branch rule requiring the `checks` job; Vercel Git deployment is separate.

@@ -16,9 +16,11 @@
     <script defer src="src/js/ui.js"></script>
     <script defer src="src/js/metrics.js"></script>
     <script defer src="src/js/display-metrics.js"></script>
+    <script defer src="src/js/help.js"></script>
     <script defer src="src/js/bootstrap.js"></script>
   </head>
   <body class="conflicted-app">
+    <a class="skip-link" href="#overview">Skip to dashboard</a>
     <header class="topbar">
       <a href="#overview" class="wordmark" aria-label="Conflicted overview"
         ><svg viewBox="0 0 32 32" aria-hidden="true">
@@ -39,7 +41,12 @@
         >
       </div>
     </header>
-    <main id="overview">
+    <section id="load-state" class="load-state" aria-labelledby="load-title">
+      <h1 id="load-title">Loading dashboard</h1>
+      <p id="load-message" role="status">Fetching the latest published dataset…</p>
+      <button id="retry-load" type="button" hidden>Retry loading data</button>
+    </section>
+    <main id="overview" tabindex="-1" hidden aria-busy="true">
       <section class="dashboard">
         <div class="map-column">
           <div class="map-card">
@@ -195,9 +202,42 @@
       </section>
     </main>
     <footer class="site-footer">
-      <span>Conflicted</span>
+      <div class="footer-tools">
+        <span id="data-freshness">Dataset update time unavailable</span>
+        <span id="data-age" hidden></span>
+        <button id="open-methodology" type="button">Methodology &amp; help</button>
+        <button id="open-data-table" type="button" disabled>Country data table</button>
+      </div>
       <span>Source: <a href="https://acleddata.com/" target="_blank" rel="noopener noreferrer">ACLED</a> · Reported figures may be revised.</span>
     </footer>
+    <dialog id="methodology-dialog" aria-labelledby="methodology-title" class="info-dialog">
+      <form method="dialog"><button class="dialog-close" aria-label="Close methodology">Close ×</button></form>
+      <h2 id="methodology-title">Methodology &amp; help</h2>
+      <h3>What is counted?</h3>
+      <p>ACLED regional workbooks supply weekly reported fatalities and events. Weeks run Saturday–Friday. This dashboard includes battles, explosions/remote violence, violence against civilians, mob violence (riots), and excessive force against protesters (protests). Figures may be revised.</p>
+      <h3>Reading the statistics</h3>
+      <p>Affected countries have at least one reported fatality in the selected week. Weekly changes compare only countries/territories with records in both weeks. This comparable group may differ from the headline totals. NA means a percentage cannot be calculated, including a zero prior baseline. Weekly fatality share is a country's fatalities divided by all reported fatalities in that week.</p>
+      <h3>Zero versus missing coverage</h3>
+      <p>Zero means records exist with zero reported fatalities. Hatched areas and “No records / coverage unknown” mean the selected categories lack records; they do not establish an absence of violence. Historical coverage varies by region. Rankings include only locations with records.</p>
+      <h3>News and AI</h3>
+      <p>AI news briefs summarize selected articles for the top five countries in each of the latest four reporting weeks. Articles provide context, not verification of ACLED totals. Summaries may contain errors; consult the linked reporting. Older weeks link to an external Google search, whose results are not verified by this app.</p>
+      <h3>Using the dashboard</h3>
+      <p>Choose a date or use the timeline's arrow keys to change week. Play advances weekly; Pause stops it. Find a country uses a keyboard-accessible selector. Zoom with the +/− buttons or Ctrl/⌘ + scroll. The country data table provides a text alternative to the map. Escape closes dialogs and map popups.</p>
+      <h3>Data freshness</h3>
+      <p>“Dataset updated” is the last successful publication, not the date of the events or the last scheduler check. The scheduled update runs Wednesdays at 08:30 Dubai time. Unchanged source files retain the existing publication date. A failed update leaves the previous complete dataset available.</p>
+      <p><a href="https://acleddata.com/conflict-data/knowledge-base" target="_blank" rel="noopener noreferrer">ACLED methodology and coverage ↗</a></p>
+    </dialog>
+    <dialog id="data-table-dialog" aria-labelledby="data-table-title" class="info-dialog">
+      <form method="dialog"><button class="dialog-close" aria-label="Close country data table">Close ×</button></form>
+      <h2 id="data-table-title">Country data</h2>
+      <p id="data-table-week"></p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable country data table">
+        <table><caption>All countries and territories, alphabetically. Missing records are not zero.</caption>
+          <thead><tr><th scope="col">Country / territory</th><th scope="col">Reported fatalities</th><th scope="col">Events</th></tr></thead>
+          <tbody id="country-data-rows"></tbody>
+        </table>
+      </div>
+    </dialog>
     <div id="tooltip" role="tooltip" hidden></div>
     <noscript
       >This interactive monitor requires JavaScript.</noscript

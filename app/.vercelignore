@@ -3,3 +3,6 @@ assets/countries.geojson
 .DS_Store
 .env*
 .vercel/
+database/*.backup
+database/*.pending
+database/last-failed.db
