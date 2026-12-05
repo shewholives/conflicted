@@ -825,5 +825,5 @@
 .conflicted-app .trend-country .trend-rank { font: 12px/1.6 var(--mono); padding-top: 1px; }
 .conflicted-app .trend-country .trend-country-headline { color: var(--link); font: 600 13px/1.5 var(--sans); }
 .conflicted-app .trend-country-headline strong { display: inline; }
-.conflicted-app .trend-country .trend-metric { display: inline; margin-left: 8px; white-space: nowrap; color: inherit; font: inherit; }
+.conflicted-app .trend-country .trend-metric { display: inline; margin-left: 8px; white-space: nowrap; color: var(--trend-accent); font: inherit; }
 .conflicted-app .trend-country .trend-detail { margin-top: 4px; color: var(--muted); }
