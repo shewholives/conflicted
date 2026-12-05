@@ -692,7 +692,7 @@
       if (!entries.length) section.append(el("p",eligible ? "No countries meet this criterion." : "Insufficient data for this period.","news-meta"));
       const list=el("ul","","trend-list");
       entries.slice(0,3).forEach((entry, rank)=>{
-        const row=el("li",""), button=el("button","","trend-country");
+        const row=el("li",""), item=el("div","","trend-country");
         let metric, detail;
         if(key==='patterns') {
           metric=entry.percent===null ? 'NA' : `${entry.percent>=0?'↑':'↓'} ${Math.abs(entry.percent).toFixed(1)}%`;
@@ -707,7 +707,8 @@
         const content=el("span","","trend-country-content"), headline=el("span","","trend-country-headline");
         const name=el("strong",entry.name), description=el("span",detail,"visually-hidden");
         description.id=`trend-description-${key}-${rank}`;
-        button.setAttribute("aria-describedby",description.id);
+        item.tabIndex = 0;
+        item.setAttribute("aria-describedby",description.id);
         const showDetail=()=>{
           hideTip();
           const box=headline.getBoundingClientRect();
@@ -715,15 +716,14 @@
         };
         headline.onpointerenter=showDetail;
         headline.onpointerleave=()=>{$("trend-tooltip").hidden=true;};
-        button.onfocus=showDetail;
-        button.onblur=()=>{$("trend-tooltip").hidden=true;};
-        button.onkeydown=(event)=>{if(event.key==='Escape') $("trend-tooltip").hidden=true;};
+        item.onfocus=showDetail;
+        item.onblur=()=>{$("trend-tooltip").hidden=true;};
+        item.onkeydown=(event)=>{if(event.key==='Escape') $("trend-tooltip").hidden=true;};
         headline.append(name,el("span",metric,"trend-metric"));
         content.append(headline,description);
-        button.append(el("span",String(rank+1),"trend-rank"),content);
-        button.onclick=()=>{$("trend-tooltip").hidden=true;selector.value=String(entry.id);selector.dispatchEvent(new Event("change"));};
+        item.append(el("span",String(rank+1),"trend-rank"),content);
         row.className = "trend-row";
-        row.append(button);list.append(row);
+        row.append(item);list.append(row);
       });
       section.append(list);
       panel.append(section);

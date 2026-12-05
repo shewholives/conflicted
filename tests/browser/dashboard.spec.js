@@ -96,7 +96,7 @@ test('map footer sits close to southern land and footer uses local time', async 
   expect(gap).toBeLessThan(30);
   await context.close();
 });
-test('global trends follows timeline and highlights a listed country', async ({page}) => {
+test('global trends follows timeline without changing the map', async ({page}) => {
   await ready(page);
   await page.getByRole('button',{name:'Global Trends',exact:true}).click();
   await expect(page.locator('#trends-panel')).toBeVisible();
@@ -106,10 +106,14 @@ test('global trends follows timeline and highlights a listed country', async ({p
   await accessibility(page);
   const entry=page.locator('.trend-country').first();
   if(await entry.count()) {
-    const name=await entry.locator('strong').textContent();
-    await entry.click();
-    await expect(page.locator('#tooltip')).toContainText(name);
-    await page.keyboard.press('Escape');
+    const mapTransform = () => page.locator('#world-map').evaluate(node => String(window.d3.zoomTransform(node)));
+    const before = await mapTransform();
+    await entry.locator('strong').click();
+    await entry.locator('.trend-metric').click();
+    await entry.press('Enter');
+    await expect(page.locator('.country-selector')).toHaveValue('');
+    await expect(page.locator('#tooltip')).toBeHidden();
+    expect(await mapTransform()).toBe(before);
   }
   await page.locator('#week-slider').focus();await page.keyboard.press('Home');
   await expect(page.locator('#trends-panel')).toContainText('Insufficient data');

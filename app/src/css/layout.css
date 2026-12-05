@@ -825,8 +825,8 @@
 .conflicted-app .trend-country .trend-rank { font: 12px/1.6 var(--mono); padding-top: 1px; }
 .conflicted-app .trend-country .trend-country-headline { color: var(--text); font: 600 13px/1.5 var(--sans); }
 .conflicted-app .trend-country-headline strong { display: inline; }
-.conflicted-app .trend-country-headline strong:hover,
-.conflicted-app .trend-country:focus-visible strong { text-decoration: underline; text-underline-offset: 3px; }
+.conflicted-app .trend-country { cursor: default; }
+.conflicted-app .trend-country:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .conflicted-app .trend-country .trend-metric { display: inline; margin-left: 8px; white-space: nowrap; color: var(--trend-accent); font: inherit; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .floating-label { position: fixed; z-index: 120; max-width: min(300px, calc(100vw - 16px)); padding: 8px 10px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: var(--control-radius); box-shadow: 0 4px 16px #0003; font: 12px/1.5 var(--sans); pointer-events: none; }
