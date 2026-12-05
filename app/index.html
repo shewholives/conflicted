@@ -228,9 +228,16 @@
       <h3>Using the dashboard</h3>
       <p>Choose a date or use the timeline's arrow keys to change week. Play advances weekly; Pause stops it. Find a country uses a keyboard-accessible selector. Zoom with the +/− buttons or Ctrl/⌘ + scroll. Escape closes dialogs and map popups.</p>
       <h3>Global Trends</h3>
-      <p>These are descriptive screening rules, not statistically significant findings or forecasts. Escalating/de-escalating refers to reported fatalities: the four-week average must differ from the preceding 12-week average by at least 25% and 10 fatalities per week, with at least three recent weeks on the same side of the baseline. A zero baseline is labeled explicitly. Lists rank by absolute change in average weekly fatalities.</p>
-      <p>Changing patterns compares event counts, not fatalities: a type's share must shift by at least 15 percentage points, with at least 50 events in each period. Only the largest shift per country is shown. Widening geographic activity compares distinct first-level administrative areas with recorded events across two consecutive four-week windows, requiring at least two additional areas.</p>
-      <p>All required weeks must contain selected-category records; missing weeks are never filled with zero. This does not guarantee consistent reporting coverage. Administrative names are normalized for spacing, Unicode and letter case; boundary changes and renamed areas are not reconciled and can affect geographic signals. Wider recorded activity does not establish that a conflict spread. Early weeks and countries without enough records are excluded.</p>
+      <p>Calculated up to the selected week. These are descriptive rules, not forecasts or tests of statistical significance.</p>
+      <h4>Escalating</h4>
+      <p>The recent four-week average is at least 25% and 10 fatalities per week above the preceding 12-week average, with at least three recent weeks above that baseline. A zero baseline uses the absolute threshold and shows NA for the percentage.</p>
+      <h4>De-escalating</h4>
+      <p>The recent four-week average is at least 25% and 10 fatalities per week below the preceding 12-week average, with at least three recent weeks below that baseline.</p>
+      <h4>Changing patterns</h4>
+      <p>An event type’s share of recorded events shifts by at least 15 percentage points between the recent four weeks and preceding 12 weeks. Each period needs at least 50 events; the largest shift per country is shown.</p>
+      <h4>Widening geographic activity</h4>
+      <p>At least two more distinct first-level administrative areas record violence events in the recent four weeks than in the previous four weeks.</p>
+      <p>Each section shows up to three countries, ranked by absolute change in average fatalities, event share, or affected-area count. All required weeks need records; missing data is never treated as zero. Coverage changes, renamed areas and boundary changes can affect results.</p>
       <h3>Data freshness</h3>
       <p>“Dataset updated” is the last successful publication, not the date of the events or the last scheduler check. The scheduled update runs Wednesdays at 08:30 Dubai time. Unchanged source files retain the existing publication date. A failed update leaves the previous complete dataset available.</p>
       <p><a href="https://acleddata.com/conflict-data/knowledge-base" target="_blank" rel="noopener noreferrer">ACLED methodology and coverage ↗</a></p>
