@@ -476,7 +476,7 @@
       search.target = "_blank";
       search.rel = "noopener noreferrer";
       search.setAttribute("aria-label", "Search Google for news from this period (opens in new tab)");
-      panel.append(search, el("p", "External search results are not verified by Conflicted. Dates may reflect page updates rather than events.", "news-meta"));
+      panel.append(search);
     }
     $("overview-content").hidden = true;
     $("trends-panel").hidden = true;
