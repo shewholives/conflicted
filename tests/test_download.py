@@ -10,6 +10,7 @@ from unittest.mock import patch, Mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import download_all_acled as batch
 import download_acled as client
+from update_database import check_files
 from urllib.parse import parse_qs
 
 
@@ -36,6 +37,27 @@ class DownloadTests(unittest.TestCase):
         week, url, name = batch.discover_workbook('Africa', batch.BASE + '/aggregated/africa', html)
         self.assertEqual(week, '2026-11-28')
         self.assertEqual(url, batch.BASE + '/files/' + name + '?download=1&x=2')
+
+    def test_numeric_suffix_preserves_url_and_reporting_week(self):
+        for suffix in ('', '_0', '_12'):
+            name = f'Africa_aggregated_data_up_to_week_of-2026-11-28{suffix}.xlsx'
+            url = batch.BASE + '/system/files/2026-12/' + name
+            self.assertEqual(batch.discover_workbook('Africa', batch.BASE, f'<a href="{url}">file</a>'),
+                             ('2026-11-28', url, name))
+
+    def test_batch_validation_normalizes_suffixes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for i, region in enumerate(batch.REGIONS):
+                suffix = '' if i == 0 else f'_{i-1}'
+                (root / f'{region}_aggregated_data_up_to_week_of-2026-11-28{suffix}.xlsx').write_bytes(b'fixture')
+            sources, week, _ = check_files(root)
+            self.assertEqual(week, '2026-11-28')
+            self.assertEqual({s['file'] for s in sources}, {p.name for p in root.iterdir()})
+            africa = root / 'Africa_aggregated_data_up_to_week_of-2026-11-28.xlsx'
+            africa.rename(root / 'Africa_aggregated_data_up_to_week_of-2026-11-21_0.xlsx')
+            with self.assertRaisesRegex(ValueError, 'same reporting week'):
+                check_files(root)
 
     def test_untrusted_and_insecure_links_rejected(self):
         name = 'Africa_aggregated_data_up_to_week_of-2026-11-28.xlsx'

@@ -5,6 +5,8 @@ import argparse
 import hashlib
 import json
 import os
+import re
+from datetime import date
 from pathlib import Path
 import shutil
 import sqlite3
@@ -25,7 +27,10 @@ def check_files(directory):
     if len(files)!=6: raise ValueError('Exactly six Excel files must be available before processing')
     sources=[]; regions=set(); weeks=set()
     for f in files:
-        region,week=f.stem.split('_aggregated_data_up_to_week_of-')
+        match = re.fullmatch(r'(.+)_aggregated_data_up_to_week_of-(\d{4}-\d{2}-\d{2})(?:_\d+)?\.xlsx', f.name)
+        if not match: raise ValueError(f'Invalid workbook filename: {f.name}')
+        region,week=match.groups()
+        if date.fromisoformat(week).weekday()!=5: raise ValueError('Reporting week must be Saturday')
         if region not in REGIONS or region in regions: raise ValueError('Missing or duplicate region')
         regions.add(region); weeks.add(week)
         sources.append({'file':f.name,'sha256':hashlib.sha256(f.read_bytes()).hexdigest(),'bytes':f.stat().st_size})

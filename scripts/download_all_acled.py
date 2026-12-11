@@ -47,7 +47,7 @@ def discover_workbook(region, page, html):
         url = urljoin(page, href)
         parts = urlsplit(url)
         name = Path(parts.path).name
-        match = re.fullmatch(re.escape(region) + r'_aggregated_data_up_to_week_of-(\d{4}-\d{2}-\d{2})\.xlsx', name)
+        match = re.fullmatch(re.escape(region) + r'_aggregated_data_up_to_week_of-(\d{4}-\d{2}-\d{2})(?:_\d+)?\.xlsx', name)
         if match and parts.scheme == 'https' and parts.hostname == 'acleddata.com':
             week = date.fromisoformat(match[1])
             if week.weekday() != 5:
