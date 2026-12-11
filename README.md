@@ -50,7 +50,8 @@ model/runtime plus dependencies and caches. Lower-memory hardware is untested.
 Set `.env` values only for external operations:
 
 - `ACLED_USERNAME`, `ACLED_PASSWORD`: authorized [ACLED account](https://acleddata.com/conflict-data/download-data-files/aggregated-data) for new downloads; source terms apply.
-- `OPENAI_API_KEY`: billed OpenAI API access to GPT-5 mini and web search for news generation or fresh evaluation. Local Ollama judging has no API charge.
+- `OPENAI_API_KEY`: billed OpenAI API access and web search for news generation or fresh evaluation. Local Ollama judging has no API charge.
+- `OPENAI_NEWS_MODEL`: optional news model override; defaults to `gpt-6.1-terra` when unset or blank. Set it in `.env` locally or as a GitHub Actions repository variable for scheduled updates. Cached news responses are isolated by model. Changing the model does not regenerate already-published news when workbook hashes are unchanged.
 
 The committed Excel release is labelled `2026-11-21` (about 122 MB); SQLite contains
 eight news weeks. Source filenames and SHA-256 hashes are in `source_files`.

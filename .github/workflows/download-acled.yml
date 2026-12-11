@@ -37,6 +37,7 @@ jobs:
       - name: Process complete batch, generate news, and publish SQLite
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_NEWS_MODEL: ${{ vars.OPENAI_NEWS_MODEL }}
         run: .venv/bin/python scripts/update_database.py --data-dir "$RUNNER_TEMP/acled-workbooks"
       - name: Check published database
         run: |

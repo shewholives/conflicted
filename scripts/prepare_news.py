@@ -4,7 +4,7 @@ Run scripts/update_database.py for a complete published update.
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
-import argparse, json, re, sys
+import argparse, hashlib, json, os, re, sys
 from urllib.parse import urlsplit, unquote
 from zoneinfo import ZoneInfo
 from datetime import datetime
@@ -12,6 +12,8 @@ from openai import OpenAI
 from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / '.env')
+NEWS_MODEL = os.getenv('OPENAI_NEWS_MODEL', '').strip() or 'gpt-6.1-terra'
+MODEL_CACHE_KEY = hashlib.sha256(NEWS_MODEL.encode()).hexdigest()[:16]
 client = OpenAI(timeout=600, max_retries=0)
 d = json.loads((ROOT/'app/assets/data.js').read_text().removeprefix('window.ACLED_DATA=').strip().removesuffix(';'))
 parser=argparse.ArgumentParser()
@@ -30,11 +32,11 @@ def canonical(url):
 
 def research(item):
     country=d['countries'][int(item[0])]
-    cached=Path('/tmp')/f'conflicted-news-v2-{week}-{country}.json'
+    cached=Path('/tmp')/f'conflicted-news-v3-{MODEL_CACHE_KEY}-{week}-{country}.json'
     if '--reuse' in sys.argv and cached.exists():
         payload=json.loads(cached.read_text())
     else:
-        response=client.responses.create(model='gpt-5-mini',tools=[{'type':'web_search'}],tool_choice='required',include=['web_search_call.action.sources'],input=(ROOT/'scripts/news_prompt.txt').read_text().format(country=country,week=week,end=end))
+        response=client.responses.create(model=NEWS_MODEL,tools=[{'type':'web_search'}],tool_choice='required',include=['web_search_call.action.sources'],input=(ROOT/'scripts/news_prompt.txt').read_text().format(country=country,week=week,end=end))
         payload=response.model_dump()
         cached.write_text(json.dumps(payload,indent=2))
     raw=''.join(c.get('text','') for o in payload['output'] if o['type']=='message' for c in o['content']).strip()
