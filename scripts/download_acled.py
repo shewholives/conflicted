@@ -39,6 +39,18 @@ def authenticated_response(opener, request):
     response = opener.open(request, timeout=120)
     if '/user/login' not in response.url:
         return response
+    submit_login(opener, response)
+    return opener.open(request, timeout=120)
+
+
+def login_session(opener):
+    request = Request('https://acleddata.com/user/login',
+                      headers={'User-Agent': 'Conflicted-Data-Downloader/1.0'})
+    response = opener.open(request, timeout=120)
+    submit_login(opener, response)
+
+
+def submit_login(opener, response):
     login_url = response.url
     page = response.read().decode('utf-8')
     response.close()
@@ -60,7 +72,6 @@ def authenticated_response(opener, request):
     with opener.open(login, timeout=120) as result:
         if '/user/login' in result.url:
             raise ValueError('Login did not complete; check credentials or complete any interactive verification on ACLED.')
-    return opener.open(request, timeout=120)
 
 
 def download(url, output, opener=None):

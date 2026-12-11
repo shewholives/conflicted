@@ -5,13 +5,31 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import download_all_acled as batch
+import download_acled as client
+from urllib.parse import parse_qs
 
 
 class DownloadTests(unittest.TestCase):
+    def test_explicit_login_submits_form_and_preserves_hidden_fields(self):
+        page = BytesIO(b'<form action="/user/login"><input name="name"><input name="pass"><input name="form_build_id" value="csrf-test"></form>')
+        page.url = 'https://acleddata.com/user/login'
+        result = BytesIO(b'logged in')
+        result.url = 'https://acleddata.com/user/123'
+        opener = Mock()
+        opener.open.side_effect = [page, result]
+        with patch.object(client, 'load_dotenv'), patch.dict(client.os.environ, {'ACLED_USERNAME': 'test-user', 'ACLED_PASSWORD': 'test-password'}):
+            client.login_session(opener)
+        calls = opener.open.call_args_list
+        self.assertEqual(calls[0].args[0].full_url, 'https://acleddata.com/user/login')
+        fields = parse_qs(calls[1].args[0].data.decode())
+        self.assertEqual(fields['name'], ['test-user'])
+        self.assertEqual(fields['pass'], ['test-password'])
+        self.assertEqual(fields['form_build_id'], ['csrf-test'])
+
     def test_link_formats_and_latest_week(self):
         html = '''<a href="https://acleddata.com/files/Africa_aggregated_data_up_to_week_of-2026-11-21.xlsx">old</a>
         <A HREF = '/files/Africa_aggregated_data_up_to_week_of-2026-11-28.xlsx?download=1&amp;x=2'>new</A>'''
@@ -31,7 +49,9 @@ class DownloadTests(unittest.TestCase):
 
     def exercise_batch(self, *, mixed=False, fail=False):
         requests = []
+        logged_in = []
         def response(opener, request):
+            self.assertTrue(logged_in, 'Login must precede regional requests')
             requests.append(request.full_url)
             region = next(region for region, slug in batch.REGIONS.items() if request.full_url.endswith(slug))
             week = '2026-11-21' if mixed and region == 'Africa' else '2026-11-28'
@@ -44,7 +64,7 @@ class DownloadTests(unittest.TestCase):
             path.write_bytes(b'validated workbook fixture')
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / 'batch'
-            with patch.object(batch, 'authenticated_response', side_effect=response), patch.object(batch, 'download', side_effect=download) as fetch:
+            with patch.object(batch, 'login_session', side_effect=lambda opener: logged_in.append(True)), patch.object(batch, 'authenticated_response', side_effect=response), patch.object(batch, 'download', side_effect=download) as fetch:
                 if mixed or fail:
                     with self.assertRaisesRegex(ValueError, 'different reporting weeks' if mixed else 'invalid workbook'):
                         batch.run(output)

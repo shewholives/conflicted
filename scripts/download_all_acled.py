@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from download_acled import (
     Request, build_opener, HTTPCookieProcessor, CookieJar,
-    authenticated_response, download,
+    authenticated_response, download, login_session,
 )
 
 BASE = 'https://acleddata.com'
@@ -63,6 +63,8 @@ def run(output):
         raise ValueError('Use a new output directory; existing data is never overwritten.')
     cookies = CookieJar()
     opener = build_opener(HTTPCookieProcessor(cookies))
+    print('Logging in to ACLED', flush=True)
+    login_session(opener)
     selected = []
     for region, slug in REGIONS.items():
         print(f'Discovering {region}', flush=True)
