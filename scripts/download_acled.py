@@ -45,7 +45,7 @@ def authenticated_response(opener, request):
     load_dotenv(Path(__file__).resolve().parents[1] / '.env')
     username, password = os.getenv('ACLED_USERNAME'), os.getenv('ACLED_PASSWORD')
     if not username or not password:
-        raise ValueError('Set ACLED_USERNAME and ACLED_PASSWORD in root .env.')
+        raise ValueError('Set ACLED_USERNAME and ACLED_PASSWORD as GitHub Actions secrets or in root .env.')
     forms = LoginForms()
     forms.feed(page)
     form = next((f for f in forms.forms if {'name', 'pass'} <= f['fields'].keys()), None)

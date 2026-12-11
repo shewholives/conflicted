@@ -7,8 +7,9 @@ import json
 import re
 import tempfile
 from datetime import date
+from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from download_acled import (
     Request, build_opener, HTTPCookieProcessor, CookieJar,
     authenticated_response, download,
@@ -24,9 +25,37 @@ REGIONS = {
     'US-and-Canada': 'united-states-canada',
 }
 HEADERS = {'User-Agent': 'Conflicted-Data-Downloader/1.0'}
-# The login destination is a stable, previously verified file URL. Current
-# downloads are discovered from the authenticated regional pages, not this date.
-LOGIN_DESTINATION = BASE + '/system/files/2026-12/Africa_aggregated_data_up_to_week_of-2026-11-21.xlsx'
+
+
+class WorkbookLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'a':
+            href = dict(attrs).get('href')
+            if href:
+                self.links.append(href)
+
+
+def discover_workbook(region, page, html):
+    parser = WorkbookLinks()
+    parser.feed(html)
+    candidates = []
+    for href in parser.links:
+        url = urljoin(page, href)
+        parts = urlsplit(url)
+        name = Path(parts.path).name
+        match = re.fullmatch(re.escape(region) + r'_aggregated_data_up_to_week_of-(\d{4}-\d{2}-\d{2})\.xlsx', name)
+        if match and parts.scheme == 'https' and parts.hostname == 'acleddata.com':
+            week = date.fromisoformat(match[1])
+            if week.weekday() != 5:
+                raise ValueError(f'{region}: reporting week is not Saturday')
+            candidates.append((week.isoformat(), url, name))
+    if not candidates:
+        raise ValueError(f'{region}: no current workbook link found; no files published')
+    return max(candidates)
 
 
 def run(output):
@@ -34,27 +63,14 @@ def run(output):
         raise ValueError('Use a new output directory; existing data is never overwritten.')
     cookies = CookieJar()
     opener = build_opener(HTTPCookieProcessor(cookies))
-    with authenticated_response(opener, Request(LOGIN_DESTINATION, headers=HEADERS)):
-        pass
     selected = []
     for region, slug in REGIONS.items():
         print(f'Discovering {region}', flush=True)
         page = BASE + '/aggregated/aggregated-data-' + slug
-        with opener.open(Request(page, headers=HEADERS), timeout=120) as response:
+        with authenticated_response(opener, Request(page, headers=HEADERS)) as response:
             html = response.read().decode('utf-8')
-        candidates = []
-        for url in re.findall(r'href=[\"\x27]([^\"\x27]+\.xlsx)[\"\x27]', html):
-            parts = urlsplit(url)
-            name = Path(parts.path).name
-            match = re.fullmatch(re.escape(region) + r'_aggregated_data_up_to_week_of-(\d{4}-\d{2}-\d{2})\.xlsx', name)
-            if match and parts.scheme == 'https' and parts.hostname == 'acleddata.com':
-                week = date.fromisoformat(match[1])
-                if week.weekday() != 5:
-                    raise ValueError(f'{region}: reporting week is not Saturday')
-                candidates.append((week.isoformat(), url, name))
-        if not candidates:
-            raise ValueError(f'{region}: no current workbook link found; no files published')
-        selected.append(max(candidates))
+            page = response.url
+        selected.append(discover_workbook(region, page, html))
     weeks = {item[0] for item in selected}
     if len(weeks) != 1:
         raise ValueError(f'Regions are on different reporting weeks: {sorted(weeks)}; retry after updates finish')

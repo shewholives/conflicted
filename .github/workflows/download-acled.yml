@@ -19,10 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.repository.default_branch }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
       - name: Install locked pipeline dependencies
@@ -41,6 +41,7 @@ jobs:
       - name: Check published database
         run: |
           .venv/bin/python tests/test_database.py
+          .venv/bin/python tests/test_download.py
           .venv/bin/python tests/test_pipeline.py
           node --check app/src/js/bootstrap.js
           node --check app/src/js/app.js
@@ -50,7 +51,7 @@ jobs:
           node tests/test_ui.js
           node tests/test_assets.js
       - name: Save complete source batch
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: acled-workbooks-${{ github.run_id }}
           path: ${{ runner.temp }}/acled-workbooks/
@@ -79,7 +80,7 @@ jobs:
           fi
       - name: Save failed batch for diagnosis
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: failed-acled-batch-${{ github.run_id }}
           path: app/database/last-failed.db
