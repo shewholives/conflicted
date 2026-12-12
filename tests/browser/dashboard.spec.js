@@ -285,3 +285,22 @@ test('closing news restores the previous map view after switching countries', as
   await expect(page.locator('.country-selector')).toHaveValue('');
   await expect(page.locator('#tooltip')).toBeHidden();
 });
+
+for (const width of [1440, 320]) {
+  test(`zero-change KPI meets contrast requirements at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height: 900});
+    await ready(page);
+    const week = await page.evaluate(() => {
+      const d = window.ACLED_DATA;
+      const count = rows => Object.values(rows).filter(r => r[0] > 0).length;
+      const index = d.records.findIndex((rows, i) => i > 0 && count(rows) > 0 && count(rows) === count(d.records[i - 1]));
+      return d.weeks[index];
+    });
+    expect(week).toBeTruthy();
+    await page.locator('#week-date').fill(week);
+    await page.locator('#week-date').press('Tab');
+    await expect(page.locator('#affected-change')).toHaveClass('stable');
+    await expect(page.locator('#affected-change .kpi-percent')).toHaveText('0.0%');
+    await accessibility(page);
+  });
+}
