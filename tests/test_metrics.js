@@ -47,3 +47,19 @@ for (let week = 1; week < D.weeks.length; week++) {
 console.log(
   "PASS: null/zero baselines, matched-cohort comparisons, all-week region reconciliation, all-week comparison checks.",
 );
+
+const DM = require("../app/src/js/display-metrics.js");
+for (let week = 1; week < D.weeks.length; week++) {
+  const a = Object.values(D.records[week]), b = Object.values(D.records[week - 1]);
+  for (const [fn, measure] of [
+    [DM.affectedChange, rows => rows.filter(r => r[0] > 0).length],
+    [DM.fatalityChange, rows => rows.reduce((sum, r) => sum + r[0], 0)]
+  ]) {
+    const result = fn(D.records[week], D.records[week - 1]);
+    if (!a.length || !b.length) { assert.equal(result.percent, null); continue; }
+    const current = measure(a), previous = measure(b);
+    assert.equal(result.delta, current - previous);
+    assert.equal(result.percent, previous > 0 ? 100 * (current - previous) / previous : null);
+  }
+}
+console.log("PASS: headline changes reconcile with displayed totals for every published week.");

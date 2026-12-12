@@ -6,12 +6,12 @@ assert.match(UI.weekLabel("1996-12-28"), /3 Jan 1997$/);
 assert.equal(UI.signed(-12), "−12");
 assert.equal(UI.percent({ percent: null }), "NA");
 assert.equal(UI.percent({ percent: -100 }), "↓ 100.0%");
-assert.equal(DM.affectedChange({ 0: [10], 1: [100] }, { 0: [0] }).delta, 1);
+assert.equal(DM.affectedChange({ 0: [10], 1: [100] }, { 0: [0] }).delta, 2);
 assert.equal(DM.affectedChange({ 0: [0] }, { 0: [5] }).delta, -1);
-assert.equal(DM.affectedChange({ 0: [1] }, { 1: [1] }).delta, null);
+assert.equal(DM.affectedChange({ 0: [1] }, { 1: [1] }).delta, 0);
 assert.equal(DM.affectedChange({ 0: [0] }, { 0: [5] }).percent, -100);
 assert.equal(DM.affectedChange({ 0: [1] }, { 0: [0] }).percent, null);
-assert.equal(DM.affectedChange({ 0: [1] }, { 1: [1] }).percent, null);
+assert.equal(DM.affectedChange({ 0: [1] }, { 1: [1] }).percent, 0);
 assert.equal(DM.fatalityShare(25, 100), 25);
 assert.equal(DM.fatalityShare(0, 0), null);
 function node() {
@@ -99,7 +99,7 @@ doc.hidden = true;
 listeners.visibilitychange();
 assert.equal(tick, null);
 console.log(
-  "PASS: shared date formatting, matched affected counts, shares, playback boundaries, stepping, date jumps, invalid input and hidden-tab pause.",
+  "PASS: shared date formatting, weekly affected totals, shares, playback boundaries, stepping, date jumps, invalid input and hidden-tab pause.",
 );
 
 assert.equal(UI.allowMapGesture({type: "wheel", ctrlKey: false, metaKey: false}), false);
@@ -112,3 +112,12 @@ const searchUrl = new URL(UI.historicalNewsUrl('Sudan', '2026-12-26'));
 assert.equal(searchUrl.origin, 'https://www.google.com');
 assert.equal(searchUrl.searchParams.get('q'), '"Sudan" (conflict OR violence OR clashes) after:2026-12-25 before:2027-01-02');
 console.log('PASS: dated historical news search.');
+
+// Regression: changing country coverage must not hide a 54-to-50 decline.
+const prior = Object.fromEntries(Array.from({length: 54}, (_, i) => [i, [1]]));
+const next = Object.fromEntries(Array.from({length: 50}, (_, i) => [i, [1]]));
+assert.equal(DM.affectedChange(next, prior).delta, -4);
+assert.equal(UI.percent(DM.affectedChange(next, prior)), "↓ 7.4%");
+assert.equal(DM.affectedChange(next, {}).percent, null);
+assert.equal(DM.fatalityChange({0: [20]}, {1: [10], 2: [30]}).percent, -50);
+assert.equal(DM.fatalityChange({}, prior).percent, null);

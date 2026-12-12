@@ -640,12 +640,12 @@
     $("affected-total").textContent = values.length
       ? fmt(values.filter((r) => r[0] > 0).length)
       : "—";
-    const c = M.cohort(records, previous),
+    const c = DM.fatalityChange(records, previous),
       change = $("weekly-change");
     renderChangeKpi(change, c);
     change.className = changeClass(c);
     change.title = comparisonText(c);
-    change.title += ` · ${c.count} countries/territories with records in both weeks`;
+    change.title += " · Published weekly totals; reporting coverage may differ between weeks";
     const top = Object.entries(records)
       .sort(
         (a, b) =>
@@ -660,7 +660,7 @@
     affectedValue.title =
       affected.delta === null
         ? "Records required in both weeks"
-        : `Countries/territories with fatalities: ${affected.current} this week vs ${affected.previous} last week, among ${affected.count} with records in both weeks.`;
+        : `Countries/territories with fatalities: ${affected.current} this week vs ${affected.previous} last week. Reporting coverage may differ between weeks.`;
     document.querySelectorAll(".kpi strong, .news-stats strong").forEach(value => {
       value.classList.toggle("stat-unavailable", /^(—|NA|N\/A)$/.test(value.textContent.trim()));
     });
