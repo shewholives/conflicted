@@ -303,9 +303,10 @@
   const selector = document.createElement("select");
   selector.setAttribute("aria-label", "Find a country or territory");
   selector.append(new Option("Find a country…", ""));
-  D.countries.forEach((name, id) =>
-    selector.append(new Option(name, String(id))),
-  );
+  D.countries
+    .map((name, id) => ({ name: name === "eSwatini" ? "Eswatini" : name, id }))
+    .sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }))
+    .forEach(({ name, id }) => selector.append(new Option(name, String(id))));
   selector.className = "country-selector";
   selector.onchange = () => {
     if (selector.value === "") return hideTip();
