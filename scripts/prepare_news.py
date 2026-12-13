@@ -67,7 +67,7 @@ def research(item):
         refs=sentence['citations']
         if refs and all(isinstance(n,int) and n in numbering for n in refs):
             summary.append({'text':sentence['text'], 'citations':[numbering[n] for n in refs]})
-    result={'articles':kept,'summary':summary}
+    result={'articles':kept,'summary':summary,'model':payload.get('model') or NEWS_MODEL}
     if kept and not summary:
         raise ValueError(f'{country}: no fully supported summary; review retrieved results')
     print(country, len(result['articles']), 'articles verified against search provenance',flush=True)

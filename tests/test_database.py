@@ -38,7 +38,16 @@ def main():
             pass
         for r in sources:
             check.execute('INSERT INTO source_files(batch_id,region,filename,sha256,bytes,reporting_week) VALUES (?,?,?,?,?,?)',(bid,r['region'],r['filename'],r['sha256'],r['bytes'],r['reporting_week']))
+        # Mixed historical models must survive storage and later snapshot reuse.
+        entries = [entry for bundle in result['news']['byWeek'].values() for entry in bundle['countries'].values()]
+        for entry, model in zip(entries, ['test-terra-model', 'test-older-model']):
+            entry['model'] = model
+        entries[2].pop('model', None)
         save_snapshot(check,bid,result['data'],result['regions'],{'byWeek':result['news']['byWeek']})
+        assert check.execute("SELECT COUNT(*) FROM country_briefs WHERE model='test-terra-model'").fetchone()[0] == 1
+        assert check.execute("SELECT COUNT(*) FROM country_briefs WHERE model='test-older-model'").fetchone()[0] == 1
+        assert check.execute("SELECT COUNT(*) FROM country_briefs WHERE model='unknown'").fetchone()[0] == 1
+        entries[2]['model'] = 'unknown'
         validate_ready(check,bid)
         check.execute("UPDATE update_batches SET status='ready',published_at=? WHERE id=?",(batch["published_at"],bid)); check.commit()
         assert dashboard(check)==result

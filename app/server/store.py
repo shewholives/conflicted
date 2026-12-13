@@ -48,7 +48,7 @@ def save_snapshot(db, batch_id, data, regions, news):
                 continue
             summary=' '.join(s['text'] for s in entry['summary'])
             brief=db.execute('INSERT INTO country_briefs(batch_id,country_id,week,summary,summary_sources_json,model,generated_at,status) VALUES (?,?,?,?,?,?,?,?)',
-                (batch_id,ids[name],week,summary,json.dumps(entry['summary']),'gpt-5-mini',bundle['updated'],'ready' if entry['articles'] else 'no_articles')).lastrowid
+                (batch_id,ids[name],week,summary,json.dumps(entry['summary']),entry.get('model') or 'unknown',bundle['updated'],'ready' if entry['articles'] else 'no_articles')).lastrowid
             for order,a in enumerate(entry['articles'],1):
                 db.execute('INSERT INTO news_articles(brief_id,headline,publisher,publication_date,url,display_order) VALUES (?,?,?,?,?,?)',
                            (brief,a['title'],a['publisher'],a['date'],a['url'],order))
@@ -127,7 +127,7 @@ def dashboard(db):
     for b in db.execute('SELECT * FROM country_briefs WHERE batch_id=? ORDER BY week,id',(bid,)):
         w=b['week']; bundle=by_week.setdefault(w,{'week':w,'endDate':(date.fromisoformat(w)+timedelta(days=6)).isoformat(),'updated':b['generated_at'],'countries':{}})
         articles=[{'title':a['headline'],'publisher':a['publisher'],'date':a['publication_date'],'url':a['url']} for a in db.execute('SELECT * FROM news_articles WHERE brief_id=? ORDER BY display_order',(b['id'],))]
-        bundle['countries'][lookup[b['country_id']]['name']]={'summary':json.loads(b['summary_sources_json']),'articles':articles}
+        bundle['countries'][lookup[b['country_id']]['name']]={'summary':json.loads(b['summary_sources_json']),'articles':articles,'model':b['model']}
     news={**by_week[max(by_week)],'byWeek':by_week} if by_week else {}
     return {'data':data,'regions':regions,'news':news,
             'freshness': {'reportingWeek': batch['reporting_week'], 'publishedAt': batch['published_at']}}
